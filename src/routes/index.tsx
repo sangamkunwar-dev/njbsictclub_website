@@ -31,53 +31,73 @@ function HomePage() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-hero">
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 h-[500px] w-[500px] rounded-full bg-primary/20 blur-[120px] animate-pulse-glow" />
-        </div>
-        <div className="container relative mx-auto px-3 sm:px-4 md:px-6 py-20 sm:py-28 md:py-40 text-center">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border/50 glass px-4 py-1.5 text-xs font-medium mb-8 text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Welcome to the creative collective
-          </div>
-          <h1 className="mx-auto max-w-5xl font-display text-4xl sm:text-6xl md:text-8xl font-bold tracking-tight leading-[0.95]">
-            Where passion
-            <br />
-            <span className="text-gradient">meets innovation</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed">
-            Join a curated community of visionary creators, developers, and forward-thinking minds
-            building the future at Nawa Jyoti English Boarding School.
-          </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="bg-gradient-primary hover:shadow-glow transition-all h-12 px-7 text-base"
-            >
-              <Link to="/projects">
-                Explore Our Collective <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-7 text-base">
-              <Link to="/join">Apply to join</Link>
-            </Button>
+      <section className="relative overflow-hidden border-b border-border bg-hero">
+        <div className="container relative mx-auto grid items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 md:gap-12 lg:min-h-[680px] lg:grid-cols-[1fr_0.95fr] lg:py-20">
+          <div className="relative z-10 max-w-2xl">
+            <div className="mb-6 inline-flex items-center gap-2 border-l-2 border-accent pl-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              <Sparkles className="size-4 text-primary" />
+              NJBS · Student technology collective
+            </div>
+            <h1 className="max-w-xl text-balance font-display text-5xl font-bold leading-[0.98] tracking-tight sm:text-6xl lg:text-7xl">
+              Built to belong.
+              <br />
+              <span className="text-primary">Ready to build.</span>
+            </h1>
+            <p className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
+              A student-led ICT collective where developers, designers, and curious minds turn ideas
+              into things that matter.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button
+                asChild
+                size="lg"
+                className="h-12 bg-gradient-primary px-6 text-base text-primary-foreground transition-all hover:shadow-glow"
+              >
+                <Link to="/projects">
+                  Explore the work <ArrowRight className="ml-2 size-4" />
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 px-6 text-base">
+                <Link to="/join">Meet the club</Link>
+              </Button>
+            </div>
+
+            <div className="mt-10 grid max-w-lg grid-cols-2 gap-x-6 gap-y-4 border-t border-border pt-5 sm:grid-cols-4">
+              {[
+                { icon: Users, value: `${members.length}+`, label: "Members" },
+                { icon: Code2, value: `${projects.length}+`, label: "Projects" },
+                { icon: Calendar, value: `${events.length}+`, label: "Events" },
+                { icon: Rocket, value: `${partners.length || "—"}`, label: "Partners" },
+              ].map((s) => (
+                <div key={s.label} className="flex items-center gap-2.5">
+                  <s.icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                  <div>
+                    <div className="font-display text-lg font-bold leading-tight">{s.value}</div>
+                    <div className="text-xs text-muted-foreground">{s.label}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {[
-              { icon: Users, value: `${members.length}+`, label: "Members" },
-              { icon: Code2, value: `${projects.length}+`, label: "Projects" },
-              { icon: Calendar, value: `${events.length}+`, label: "Events" },
-              { icon: Rocket, value: `${partners.length || "—"}`, label: "Partners" },
-            ].map((s) => (
-              <div key={s.label} className="rounded-2xl border border-border/50 glass p-4">
-                <s.icon className="h-5 w-5 text-primary mx-auto mb-2" />
-                <div className="text-2xl font-bold font-display">{s.value}</div>
-                <div className="text-xs text-muted-foreground">{s.label}</div>
-              </div>
-            ))}
-          </div>
+          <figure className="relative isolate mx-auto w-full max-w-xl overflow-hidden rounded-2xl border border-border bg-surface shadow-elegant lg:max-w-none">
+            <img
+              src="/ict-club-lanyard-hero.png"
+              alt="A navy woven ICT club lanyard with cyan detailing and its identity card"
+              className="aspect-[4/3] w-full object-cover sm:aspect-[5/4] lg:aspect-[4/5]"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-background/95 via-background/45 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
+              <figcaption>
+                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                  ICT Club · NJBS
+                </div>
+                <div className="mt-1 font-display text-lg font-semibold text-foreground sm:text-xl">
+                  A mark of belonging.
+                </div>
+              </figcaption>
+              <span className="mb-1 h-1 w-12 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+            </div>
+          </figure>
         </div>
       </section>
 

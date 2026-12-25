@@ -91,10 +91,6 @@ function AuthPage() {
           </TabsContent>
         </Tabs>
 
-        <p className="text-[11px] text-muted-foreground text-center mt-6">
-          Signing up gives you a visitor account. Member accounts (with an NJBs ID and QR) are
-          created by club admins.
-        </p>
       </Card>
     </div>
   );
@@ -175,10 +171,6 @@ function SignInForm() {
           placeholder="you@example.com or your username"
           required
         />
-        <p className="mt-1 text-[10px] text-muted-foreground">
-          Admin login: use Google, {CLUB_ADMIN_EMAIL}, or admin ID {CLUB_ADMIN_MEMBER_ID}. Members
-          use their exact Member ID.
-        </p>
       </div>
       <div>
         <Label>Password</Label>
