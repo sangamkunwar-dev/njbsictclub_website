@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Github, Linkedin, Mail, Twitter, Globe } from "lucide-react";
+import { Github, Instagram, Linkedin, Mail, Twitter, Globe } from "lucide-react";
 import { useMembersStore } from "@/lib/store";
+import { profileHref, websiteUrl } from "@/lib/profile-links";
 import { Badge } from "@/components/ui/badge";
 import { MemberGridSkeleton } from "@/components/data-skeletons";
 import { cn } from "@/lib/utils";
@@ -95,70 +96,93 @@ function TeamPage() {
                   ))}
                 </div>
                 <div className="mt-4 flex justify-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
-                  {m.socials.github && m.socials.github !== "#" && (
-                    <a
-                      href={m.socials.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${m.name} GitHub`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Github className="h-4 w-4" />
-                    </a>
-                  )}
-                  {m.orgUrl && (
-                    <a
-                      href={m.orgUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${m.name} organization`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Github className="h-4 w-4" />
-                    </a>
-                  )}
-                  {m.website && (
-                    <a
-                      href={m.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${m.name} website`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Globe className="h-4 w-4" />
-                    </a>
-                  )}
-                  {m.socials.linkedin && m.socials.linkedin !== "#" && (
-                    <a
-                      href={m.socials.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${m.name} LinkedIn`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Linkedin className="h-4 w-4" />
-                    </a>
-                  )}
-                  {m.socials.twitter && m.socials.twitter !== "#" && (
-                    <a
-                      href={m.socials.twitter}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${m.name} Twitter`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Twitter className="h-4 w-4" />
-                    </a>
-                  )}
-                  {m.socials.email && (
-                    <a
-                      href={`mailto:${m.socials.email}`}
-                      aria-label={`Email ${m.name}`}
-                      className="text-muted-foreground hover:text-foreground"
-                    >
-                      <Mail className="h-4 w-4" />
-                    </a>
-                  )}
+                  {(() => {
+                    const github = profileHref(m.socials.github, "github");
+                    const instagram = profileHref(m.socials.instagram, "instagram");
+                    const orgUrl = websiteUrl(m.orgUrl);
+                    const website = websiteUrl(m.website);
+                    const linkedin = profileHref(m.socials.linkedin, "linkedin");
+                    const twitter = profileHref(m.socials.twitter, "twitter");
+                    return (
+                      <>
+                        {github && (
+                          <a
+                            href={github}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} GitHub`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Github className="h-4 w-4" />
+                          </a>
+                        )}
+                        {instagram && (
+                          <a
+                            href={instagram}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} Instagram`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Instagram className="h-4 w-4" />
+                          </a>
+                        )}
+                        {orgUrl && (
+                          <a
+                            href={orgUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} organization`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Github className="h-4 w-4" />
+                          </a>
+                        )}
+                        {website && (
+                          <a
+                            href={website}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} website`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Globe className="h-4 w-4" />
+                          </a>
+                        )}
+                        {linkedin && (
+                          <a
+                            href={linkedin}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} LinkedIn`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Linkedin className="h-4 w-4" />
+                          </a>
+                        )}
+                        {twitter && (
+                          <a
+                            href={twitter}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${m.name} Twitter`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Twitter className="h-4 w-4" />
+                          </a>
+                        )}
+                        {m.socials.email && (
+                          <a
+                            href={`mailto:${m.socials.email}`}
+                            aria-label={`Email ${m.name}`}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Mail className="h-4 w-4" />
+                          </a>
+                        )}
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

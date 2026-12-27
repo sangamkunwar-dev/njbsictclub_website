@@ -67,6 +67,7 @@ import { MemberAccountsPanel } from "@/components/member-accounts-panel";
 import { YearlyBillsSheet } from "@/components/yearly-bills-sheet";
 import { toast } from "sonner";
 import { imageUploadHelp, uploadImage, uploadRecordAttachment } from "@/lib/image-upload";
+import { socialProfileUrl, websiteUrl, type SocialNetwork } from "@/lib/profile-links";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -1584,13 +1585,42 @@ function MemberDialog({
   );
   const [skillInput, setSkillInput] = useState("");
 
+  const setSocial = (key: keyof TeamMember["socials"], value: string) =>
+    setForm({ ...form, socials: { ...form.socials, [key]: value } });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
       toast.error("Name required");
       return;
     }
-    onSave(form);
+
+    const linkFields: { key: SocialNetwork; label: string }[] = [
+      { key: "github", label: "GitHub username or link" },
+      { key: "instagram", label: "Instagram ID or link" },
+      { key: "linkedin", label: "LinkedIn username or link" },
+      { key: "twitter", label: "X / Twitter username or link" },
+    ];
+    const socials: TeamMember["socials"] = { ...form.socials };
+    for (const { key, label } of linkFields) {
+      const raw = socials[key]?.trim();
+      const normalized = socialProfileUrl(raw, key);
+      if (raw && !normalized) {
+        toast.error(`Enter a valid ${label}`);
+        return;
+      }
+      socials[key] = normalized;
+    }
+
+    const rawWebsite = form.website?.trim();
+    const website = websiteUrl(rawWebsite);
+    if (rawWebsite && !website) {
+      toast.error("Enter a valid browser link (website)");
+      return;
+    }
+    socials.email = socials.email?.trim() ?? "";
+
+    onSave({ ...form, website, socials });
     setOpen(false);
   };
 
@@ -1659,6 +1689,71 @@ function MemberDialog({
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
             />
+          </div>
+          <div className="space-y-2 rounded-lg border border-border/60 p-3">
+            <div>
+              <p className="text-sm font-medium">Links & socials</p>
+              <p className="text-xs text-muted-foreground">
+                Shown as icons on the team page. Handles and full links both work.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="member-github">GitHub</Label>
+                <Input
+                  id="member-github"
+                  placeholder="username or github.com/username"
+                  value={form.socials.github ?? ""}
+                  onChange={(e) => setSocial("github", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-instagram">Instagram ID</Label>
+                <Input
+                  id="member-instagram"
+                  placeholder="@username"
+                  value={form.socials.instagram ?? ""}
+                  onChange={(e) => setSocial("instagram", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-linkedin">LinkedIn</Label>
+                <Input
+                  id="member-linkedin"
+                  placeholder="username or linkedin.com/in/username"
+                  value={form.socials.linkedin ?? ""}
+                  onChange={(e) => setSocial("linkedin", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-twitter">X / Twitter</Label>
+                <Input
+                  id="member-twitter"
+                  placeholder="@username"
+                  value={form.socials.twitter ?? ""}
+                  onChange={(e) => setSocial("twitter", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-email">Email</Label>
+                <Input
+                  id="member-email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={form.socials.email ?? ""}
+                  onChange={(e) => setSocial("email", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-website">Website / browser</Label>
+                <Input
+                  id="member-website"
+                  placeholder="https://portfolio.example.com"
+                  value={form.website ?? ""}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+              </div>
+            </div>
           </div>
           <TagInput
             label="Skills"
