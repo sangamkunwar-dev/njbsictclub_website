@@ -64,6 +64,7 @@ import {
   type AdminRecord,
 } from "@/lib/store";
 import { MemberAccountsPanel } from "@/components/member-accounts-panel";
+import { YearlyBillsSheet } from "@/components/yearly-bills-sheet";
 import { toast } from "sonner";
 import { imageUploadHelp, uploadImage, uploadRecordAttachment } from "@/lib/image-upload";
 
@@ -291,6 +292,7 @@ function AdminPage() {
                     }
                   />
                 </div>
+                <YearlyBillsSheet records={adminRecords} />
                 {adminRecords.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
                     <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
