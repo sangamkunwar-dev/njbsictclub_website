@@ -12,7 +12,11 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   return {
     base: "/",
-    server: { host: "::", port: 8080 },
+    server: {
+      host: "::",
+      port: 8080,
+      allowedHosts: ["sb-7ic4t1rt81v8.vercel.run", ".vercel.run", ".v0.build"],
+    },
     resolve: {
       alias: {
         "@tanstack/react-start/server": staticTanStackStart,
