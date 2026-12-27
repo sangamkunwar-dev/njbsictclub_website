@@ -1,10 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ExternalLink, Globe, Github, Linkedin, Mail, QrCode } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Globe,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+  Phone,
+  QrCode,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
+import { profileHref, websiteUrl } from "@/lib/profile-links";
 
 export const Route = createFileRoute("/$slug")({ component: PublicProfilePage });
 
@@ -16,7 +27,9 @@ type SharedProfile = {
   profile: {
     bio: string;
     skills: string[];
+    phone?: string;
     github: string;
+    instagram?: string;
     linkedin: string;
     twitter: string;
     website?: string;
@@ -68,11 +81,13 @@ function PublicProfilePage() {
 
   const { profile: details } = profile;
   const links = [
-    { label: "Website", href: details.website, icon: Globe },
-    { label: "GitHub", href: details.github, icon: Github },
-    { label: "LinkedIn", href: details.linkedin, icon: Linkedin },
-    { label: "X / Twitter", href: details.twitter, icon: ExternalLink },
+    { label: "Website", href: websiteUrl(details.website), icon: Globe },
+    { label: "GitHub", href: profileHref(details.github, "github"), icon: Github },
+    { label: "Instagram", href: profileHref(details.instagram, "instagram"), icon: Instagram },
+    { label: "LinkedIn", href: profileHref(details.linkedin, "linkedin"), icon: Linkedin },
+    { label: "X / Twitter", href: profileHref(details.twitter, "twitter"), icon: ExternalLink },
   ].filter((item): item is typeof item & { href: string } => Boolean(item.href));
+  const phoneHref = details.phone ? `tel:${details.phone.replace(/[\s()-]+/g, "")}` : "";
 
   return (
     <main className="min-h-screen bg-background">
@@ -197,7 +212,51 @@ function PublicProfilePage() {
                   </div>
                 </section>
                 <section>
-                  <p className="text-sm font-semibold text-foreground">Connect</p>
+                  <p className="text-sm font-semibold text-foreground">Contact details</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {profile.email && (
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="group flex items-center gap-3 rounded-2xl border bg-muted/20 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Mail className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-muted-foreground">
+                            Email
+                          </span>
+                          <span className="block truncate text-sm font-medium group-hover:text-primary">
+                            {profile.email}
+                          </span>
+                        </span>
+                      </a>
+                    )}
+                    {details.phone && (
+                      <a
+                        href={phoneHref}
+                        className="group flex items-center gap-3 rounded-2xl border bg-muted/20 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Phone className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-muted-foreground">
+                            Phone
+                          </span>
+                          <span className="block truncate text-sm font-medium group-hover:text-primary">
+                            {details.phone}
+                          </span>
+                        </span>
+                      </a>
+                    )}
+                    {!profile.email && !details.phone && (
+                      <p className="text-sm text-muted-foreground">No contact details added yet.</p>
+                    )}
+                  </div>
+                </section>
+                <section>
+                  <p className="text-sm font-semibold text-foreground">Social media</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {links.length ? (
                       links.map(({ label, href, icon: Icon }) => (
