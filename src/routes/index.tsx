@@ -14,16 +14,23 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useProjectsStore, useEventsStore, useMembersStore, usePartnersStore } from "@/lib/store";
+import {
+  EventGridSkeleton,
+  LeadershipGridSkeleton,
+  PartnerGridSkeleton,
+  ProjectGridSkeleton,
+} from "@/components/data-skeletons";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
 function HomePage() {
-  const [projects] = useProjectsStore();
-  const [events] = useEventsStore();
-  const [members] = useMembersStore();
-  const [partners] = usePartnersStore();
+  const [projects, , projectsReady] = useProjectsStore();
+  const [events, , eventsReady] = useEventsStore();
+  const [members, , membersReady] = useMembersStore();
+  const [partners, , partnersReady] = usePartnersStore();
   const featured = projects.slice(0, 3);
   const upcoming = events.filter((e) => e.status === "upcoming").slice(0, 3);
   const positionHolders = [...members].sort((a, b) => a.order - b.order).slice(0, 6);
@@ -66,14 +73,28 @@ function HomePage() {
 
           <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
             {[
-              { icon: Users, value: `${members.length}+`, label: "Members" },
-              { icon: Code2, value: `${projects.length}+`, label: "Projects" },
-              { icon: Calendar, value: `${events.length}+`, label: "Events" },
-              { icon: Rocket, value: `${partners.length || "—"}`, label: "Partners" },
+              { icon: Users, value: `${members.length}+`, label: "Members", ready: membersReady },
+              {
+                icon: Code2,
+                value: `${projects.length}+`,
+                label: "Projects",
+                ready: projectsReady,
+              },
+              { icon: Calendar, value: `${events.length}+`, label: "Events", ready: eventsReady },
+              {
+                icon: Rocket,
+                value: `${partners.length || "—"}`,
+                label: "Partners",
+                ready: partnersReady,
+              },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border border-border/50 glass p-4">
                 <s.icon className="h-5 w-5 text-primary mx-auto mb-2" />
-                <div className="text-2xl font-bold font-display">{s.value}</div>
+                {s.ready ? (
+                  <div className="text-2xl font-bold font-display">{s.value}</div>
+                ) : (
+                  <Skeleton className="mx-auto h-8 w-12" />
+                )}
                 <div className="text-xs text-muted-foreground">{s.label}</div>
               </div>
             ))}
@@ -98,29 +119,35 @@ function HomePage() {
             </Link>
           </Button>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {featured.map((p) => (
-            <Card
-              key={p.id}
-              className="group overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0"
-            >
-              <div className="aspect-[16/10] overflow-hidden bg-muted">
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-              </div>
-              <div className="p-5">
-                <Badge variant="outline" className="mb-2 text-xs">
-                  {p.category}
-                </Badge>
-                <h3 className="font-semibold text-lg mb-1">{p.title}</h3>
-                <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-              </div>
-            </Card>
-          ))}
-        </div>
+        {!projectsReady ? (
+          <ProjectGridSkeleton count={3} className="md:grid-cols-3" />
+        ) : featured.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Projects will appear here soon.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-3">
+            {featured.map((p) => (
+              <Card
+                key={p.id}
+                className="group overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-muted">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+                <div className="p-5">
+                  <Badge variant="outline" className="mb-2 text-xs">
+                    {p.category}
+                  </Badge>
+                  <h3 className="font-semibold text-lg mb-1">{p.title}</h3>
+                  <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Position Holders */}
@@ -134,22 +161,30 @@ function HomePage() {
           </h2>
           <p className="text-muted-foreground mt-2">The team leading the club this term.</p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-          {positionHolders.map((m) => (
-            <div
-              key={m.id}
-              className="text-center rounded-2xl border border-border/50 bg-surface-elevated p-5 hover:shadow-elegant hover:-translate-y-1 transition-all"
-            >
-              <img
-                src={m.avatar || "/icon-192.ico"}
-                alt={m.name}
-                className="mx-auto h-20 w-20 rounded-full ring-2 ring-primary/20 mb-3 bg-muted object-cover"
-              />
-              <div className="font-semibold text-sm">{m.name}</div>
-              <div className="text-xs text-primary font-medium mt-0.5">{m.position}</div>
-            </div>
-          ))}
-        </div>
+        {!membersReady ? (
+          <LeadershipGridSkeleton count={6} />
+        ) : positionHolders.length === 0 ? (
+          <p className="text-center text-sm text-muted-foreground">
+            Leadership will be announced soon.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {positionHolders.map((m) => (
+              <div
+                key={m.id}
+                className="text-center rounded-2xl border border-border/50 bg-surface-elevated p-5 hover:shadow-elegant hover:-translate-y-1 transition-all"
+              >
+                <img
+                  src={m.avatar || "/icon-192.ico"}
+                  alt={m.name}
+                  className="mx-auto h-20 w-20 rounded-full ring-2 ring-primary/20 mb-3 bg-muted object-cover"
+                />
+                <div className="font-semibold text-sm">{m.name}</div>
+                <div className="text-xs text-primary font-medium mt-0.5">{m.position}</div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Upcoming Events */}
@@ -169,32 +204,38 @@ function HomePage() {
             </Link>
           </Button>
         </div>
-        <div className="grid gap-6 md:grid-cols-3">
-          {upcoming.map((e) => (
-            <Card
-              key={e.id}
-              className="overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0"
-            >
-              <div className="aspect-[16/9] overflow-hidden bg-muted">
-                <img src={e.image} alt={e.title} className="h-full w-full object-cover" />
-              </div>
-              <div className="p-5">
-                <div className="flex gap-2 mb-2">
-                  {e.tags.map((t) => (
-                    <Badge key={t} variant="outline" className="text-xs">
-                      {t}
-                    </Badge>
-                  ))}
+        {!eventsReady ? (
+          <EventGridSkeleton count={3} className="md:grid-cols-3" />
+        ) : upcoming.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No upcoming events yet.</p>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-3">
+            {upcoming.map((e) => (
+              <Card
+                key={e.id}
+                className="overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0"
+              >
+                <div className="aspect-[16/9] overflow-hidden bg-muted">
+                  <img src={e.image} alt={e.title} className="h-full w-full object-cover" />
                 </div>
-                <h3 className="font-semibold text-lg">{e.title}</h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {new Date(e.date).toLocaleDateString(undefined, { dateStyle: "medium" })} ·{" "}
-                  {e.location}
-                </p>
-              </div>
-            </Card>
-          ))}
-        </div>
+                <div className="p-5">
+                  <div className="flex gap-2 mb-2">
+                    {e.tags.map((t) => (
+                      <Badge key={t} variant="outline" className="text-xs">
+                        {t}
+                      </Badge>
+                    ))}
+                  </div>
+                  <h3 className="font-semibold text-lg">{e.title}</h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(e.date).toLocaleDateString(undefined, { dateStyle: "medium" })} ·{" "}
+                    {e.location}
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Collaborate */}
@@ -211,7 +252,9 @@ function HomePage() {
             technologists?
           </p>
         </div>
-        {partners.length === 0 ? (
+        {!partnersReady ? (
+          <PartnerGridSkeleton count={4} />
+        ) : partners.length === 0 ? (
           <Card className="p-10 text-center border-dashed border-border/50">
             <Handshake className="h-8 w-8 text-muted-foreground mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
