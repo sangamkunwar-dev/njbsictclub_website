@@ -21,6 +21,7 @@ import {
   ProjectGridSkeleton,
 } from "@/components/data-skeletons";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LeaderCard } from "@/components/leader-card";
 
 export const Route = createFileRoute("/")({
   component: HomePage,
@@ -168,22 +169,20 @@ function HomePage() {
             Leadership will be announced soon.
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-            {positionHolders.map((m) => (
-              <div
-                key={m.id}
-                className="text-center rounded-2xl border border-border/50 bg-surface-elevated p-5 hover:shadow-elegant hover:-translate-y-1 transition-all"
-              >
-                <img
-                  src={m.avatar || "/icon-192.ico"}
-                  alt={m.name}
-                  className="mx-auto h-20 w-20 rounded-full ring-2 ring-primary/20 mb-3 bg-muted object-cover"
-                />
-                <div className="font-semibold text-sm">{m.name}</div>
-                <div className="text-xs text-primary font-medium mt-0.5">{m.position}</div>
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {positionHolders.map((m) => (
+                <LeaderCard key={m.id} member={m} />
+              ))}
+            </div>
+            <div className="mt-10 flex justify-center">
+              <Button asChild variant="outline" className="rounded-full bg-card">
+                <Link to="/team">
+                  Meet the full team <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </>
         )}
       </section>
 
