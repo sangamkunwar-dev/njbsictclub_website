@@ -169,20 +169,11 @@ function HomePage() {
             Leadership will be announced soon.
           </p>
         ) : (
-          <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {positionHolders.map((m) => (
-                <LeaderCard key={m.id} member={m} />
-              ))}
-            </div>
-            <div className="mt-10 flex justify-center">
-              <Button asChild variant="outline" className="rounded-full bg-card">
-                <Link to="/team">
-                  Meet the full team <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
-          </>
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+            {positionHolders.map((m) => (
+              <LeaderCard key={m.id} member={m} />
+            ))}
+          </div>
         )}
       </section>
 
