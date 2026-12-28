@@ -329,16 +329,18 @@ function RegistrationDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name *</Label>
+            <Label htmlFor="rsvp-name">Full name *</Label>
             <Input
+              id="rsvp-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
           </div>
           <div>
-            <Label>Email *</Label>
+            <Label htmlFor="rsvp-email">Email *</Label>
             <Input
+              id="rsvp-email"
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -346,16 +348,18 @@ function RegistrationDialog({
             />
           </div>
           <div>
-            <Label>Phone</Label>
+            <Label htmlFor="rsvp-phone">Phone</Label>
             <Input
+              id="rsvp-phone"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="+880 …"
             />
           </div>
           <div>
-            <Label>Anything we should know?</Label>
+            <Label htmlFor="rsvp-note">Anything we should know?</Label>
             <Textarea
+              id="rsvp-note"
               rows={2}
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -365,12 +369,13 @@ function RegistrationDialog({
 
           {customFields.map((f) => (
             <div key={f.id}>
-              <Label>
+              <Label htmlFor={`rsvp-field-${f.id}`}>
                 {f.label}
                 {f.required && " *"}
               </Label>
               {f.type === "textarea" ? (
                 <Textarea
+                  id={`rsvp-field-${f.id}`}
                   rows={2}
                   value={extra[f.id] ?? ""}
                   onChange={(e) => setExtra({ ...extra, [f.id]: e.target.value })}
@@ -380,7 +385,7 @@ function RegistrationDialog({
                   value={extra[f.id] ?? ""}
                   onValueChange={(v) => setExtra({ ...extra, [f.id]: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id={`rsvp-field-${f.id}`}>
                     <SelectValue placeholder="Choose…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -393,6 +398,7 @@ function RegistrationDialog({
                 </Select>
               ) : (
                 <Input
+                  id={`rsvp-field-${f.id}`}
                   value={extra[f.id] ?? ""}
                   onChange={(e) => setExtra({ ...extra, [f.id]: e.target.value })}
                 />

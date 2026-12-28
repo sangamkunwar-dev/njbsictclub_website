@@ -165,8 +165,9 @@ function SignInForm() {
   return (
     <form onSubmit={submit} className="space-y-4 mt-4">
       <div>
-        <Label>Email or member username</Label>
+        <Label htmlFor="signin-identifier">Email or member username</Label>
         <Input
+          id="signin-identifier"
           type="text"
           autoCapitalize="none"
           autoComplete="username"
@@ -181,8 +182,9 @@ function SignInForm() {
         </p>
       </div>
       <div>
-        <Label>Password</Label>
+        <Label htmlFor="signin-password">Password</Label>
         <Input
+          id="signin-password"
           type="password"
           autoComplete="current-password"
           value={form.password}
@@ -304,8 +306,9 @@ function ForgotPasswordDialog() {
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Email, member ID, or username</Label>
+            <Label htmlFor="reset-identifier">Email, member ID, or username</Label>
             <Input
+              id="reset-identifier"
               autoCapitalize="none"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
@@ -317,8 +320,9 @@ function ForgotPasswordDialog() {
             </p>
           </div>
           <div>
-            <Label>Message for the admin (optional)</Label>
+            <Label htmlFor="reset-note">Message for the admin (optional)</Label>
             <Textarea
+              id="reset-note"
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -404,16 +408,18 @@ function SignUpForm() {
   return (
     <form onSubmit={submit} className="space-y-4 mt-4">
       <div>
-        <Label>Full name</Label>
+        <Label htmlFor="signup-name">Full name</Label>
         <Input
+          id="signup-name"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
           required
         />
       </div>
       <div>
-        <Label>Email</Label>
+        <Label htmlFor="signup-email">Email</Label>
         <Input
+          id="signup-email"
           type="email"
           autoComplete="email"
           value={form.email}
@@ -422,8 +428,9 @@ function SignUpForm() {
         />
       </div>
       <div>
-        <Label>Phone number</Label>
+        <Label htmlFor="signup-phone">Phone number</Label>
         <Input
+          id="signup-phone"
           type="tel"
           autoComplete="tel"
           value={form.phone}
@@ -433,8 +440,9 @@ function SignUpForm() {
         />
       </div>
       <div>
-        <Label>Class</Label>
+        <Label htmlFor="signup-class">Class</Label>
         <Input
+          id="signup-class"
           value={form.className}
           onChange={(e) => setForm({ ...form, className: e.target.value })}
           placeholder="e.g. 10 A"
@@ -442,8 +450,9 @@ function SignUpForm() {
         />
       </div>
       <div>
-        <Label>Password</Label>
+        <Label htmlFor="signup-password">Password</Label>
         <Input
+          id="signup-password"
           type="password"
           autoComplete="new-password"
           value={form.password}

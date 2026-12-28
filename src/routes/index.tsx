@@ -33,7 +33,11 @@ function HomePage() {
   const [members, , membersReady] = useMembersStore();
   const [partners, , partnersReady] = usePartnersStore();
   const featured = projects.slice(0, 3);
-  const upcoming = events.filter((e) => e.status === "upcoming").slice(0, 3);
+  const now = Date.now();
+  const upcoming = events
+    .filter((e) => e.status === "upcoming" && new Date(e.date).getTime() > now)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 3);
   const positionHolders = [...members].sort((a, b) => a.order - b.order).slice(0, 6);
 
   return (

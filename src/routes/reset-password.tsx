@@ -76,8 +76,9 @@ function ResetPasswordPage() {
         ) : (
           <form onSubmit={submit} className="space-y-4 mt-6">
             <div>
-              <Label>New password</Label>
+              <Label htmlFor="new-password">New password</Label>
               <Input
+                id="new-password"
                 type="password"
                 autoComplete="new-password"
                 value={password}
@@ -87,8 +88,9 @@ function ResetPasswordPage() {
               />
             </div>
             <div>
-              <Label>Confirm password</Label>
+              <Label htmlFor="confirm-password">Confirm password</Label>
               <Input
+                id="confirm-password"
                 type="password"
                 autoComplete="new-password"
                 value={confirm}

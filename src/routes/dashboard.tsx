@@ -58,7 +58,9 @@ function DashboardPage() {
 
   const upcoming = useMemo(
     () =>
-      events.filter((e) => e.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date)),
+      events
+        .filter((e) => e.status === "upcoming" && new Date(e.date).getTime() > Date.now())
+        .sort((a, b) => a.date.localeCompare(b.date)),
     [events],
   );
   const upcomingMeetings = useMemo(
@@ -198,8 +200,8 @@ function DashboardPage() {
                         {new Date(m.date).toLocaleString(undefined, {
                           dateStyle: "medium",
                           timeStyle: "short",
-                        })}{" "}
-                        · {m.location}
+                        })}
+                        {m.location ? ` · ${m.location}` : ""}
                       </div>
                       {m.agenda && (
                         <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
