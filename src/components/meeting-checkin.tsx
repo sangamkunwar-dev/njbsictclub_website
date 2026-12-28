@@ -254,7 +254,7 @@ export function MeetingCheckIn({ user, meetings }: Props) {
     new Date(t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <Card className="p-6 border-border/50">
+    <Card className="p-4 sm:p-6 border-border/50 min-w-0">
       <h3 className="font-semibold mb-4 flex items-center gap-2">
         <QrCode className="h-4 w-4" /> Join a meeting
       </h3>
@@ -278,7 +278,7 @@ export function MeetingCheckIn({ user, meetings }: Props) {
 
           {unlocked && meeting && window_ ? (
             <div className="rounded-lg border border-primary/40 bg-primary/5 p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm text-primary font-medium">
                   <CheckCircle2 className="h-4 w-4" /> Access unlocked
                 </div>

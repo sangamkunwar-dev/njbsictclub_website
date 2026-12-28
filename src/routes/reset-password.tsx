@@ -63,7 +63,7 @@ function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-16 bg-hero">
+    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-10 sm:py-16 bg-hero">
       <Card className="w-full max-w-md p-5 sm:p-8 border-border/50 shadow-elegant glass">
         <div className="flex justify-center mb-6">
           <Logo showText={false} className="scale-125" />

@@ -43,36 +43,33 @@ function HomePage() {
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 h-[500px] w-[500px] rounded-full bg-primary/20 blur-[120px] animate-pulse-glow" />
         </div>
-        <div className="container relative mx-auto px-3 sm:px-4 md:px-6 py-20 sm:py-28 md:py-40 text-center">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-border/50 glass px-4 py-1.5 text-xs font-medium mb-8 text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
+        <div className="container relative mx-auto px-3 sm:px-4 md:px-6 py-14 sm:py-20 md:py-28 lg:py-36 text-center">
+          <div className="mx-auto inline-flex max-w-full items-center gap-2 rounded-full border border-border/50 glass px-4 py-1.5 text-center text-xs font-medium mb-6 sm:mb-8 text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-primary" />
             Welcome to the creative collective
           </div>
-          <h1 className="mx-auto max-w-5xl font-display text-4xl sm:text-6xl md:text-8xl font-bold tracking-tight leading-[0.95]">
+          <h1 className="mx-auto max-w-5xl font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight leading-[1.05] sm:leading-[0.95]">
             Where passion
             <br />
             <span className="text-gradient">meets innovation</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed">
+          <p className="mx-auto mt-5 sm:mt-6 max-w-2xl text-base sm:text-lg md:text-xl text-muted-foreground leading-relaxed text-pretty">
             Join a curated community of visionary creators, developers, and forward-thinking minds
             building the future at Nawa Jyoti English Boarding School.
           </p>
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 sm:mt-10 flex items-center justify-center">
             <Button
               asChild
               size="lg"
-              className="bg-gradient-primary hover:shadow-glow transition-all h-12 px-7 text-base"
+              className="bg-gradient-primary hover:shadow-glow transition-all h-12 w-full sm:w-auto px-6 sm:px-7 text-base"
             >
               <Link to="/projects">
                 Explore Our Collective <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 px-7 text-base">
-              <Link to="/join">Apply to join</Link>
-            </Button>
           </div>
 
-          <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
+          <div className="mt-12 sm:mt-16 md:mt-20 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
             {[
               { icon: Users, value: `${members.length}+`, label: "Members", ready: membersReady },
               {
@@ -89,7 +86,7 @@ function HomePage() {
                 ready: partnersReady,
               },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border border-border/50 glass p-4">
+              <div key={s.label} className="rounded-2xl border border-border/50 glass p-3 sm:p-4">
                 <s.icon className="h-5 w-5 text-primary mx-auto mb-2" />
                 {s.ready ? (
                   <div className="text-2xl font-bold font-display">{s.value}</div>
@@ -104,8 +101,8 @@ function HomePage() {
       </section>
 
       {/* Featured Projects */}
-      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-20">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between mb-6 sm:mb-10">
           <div>
             <Badge variant="secondary" className="mb-3">
               <Zap className="h-3 w-3 mr-1" /> Featured work
@@ -114,18 +111,18 @@ function HomePage() {
               Projects built by members
             </h2>
           </div>
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="-ml-3 sm:ml-0">
             <Link to="/projects">
               View all <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </Button>
         </div>
         {!projectsReady ? (
-          <ProjectGridSkeleton count={3} className="md:grid-cols-3" />
+          <ProjectGridSkeleton count={3} className="sm:grid-cols-2 md:grid-cols-3" />
         ) : featured.length === 0 ? (
           <p className="text-sm text-muted-foreground">Projects will appear here soon.</p>
         ) : (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 md:grid-cols-3">
             {featured.map((p) => (
               <Card
                 key={p.id}
@@ -152,8 +149,8 @@ function HomePage() {
       </section>
 
       {/* Position Holders */}
-      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-20">
-        <div className="text-center mb-10">
+      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
+        <div className="text-center mb-6 sm:mb-10">
           <Badge variant="secondary" className="mb-3">
             Leadership
           </Badge>
@@ -169,7 +166,7 @@ function HomePage() {
             Leadership will be announced soon.
           </p>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
             {positionHolders.map((m) => (
               <LeaderCard key={m.id} member={m} />
             ))}
@@ -178,8 +175,8 @@ function HomePage() {
       </section>
 
       {/* Upcoming Events */}
-      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-20">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
+        <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between mb-6 sm:mb-10">
           <div>
             <Badge variant="secondary" className="mb-3">
               <Calendar className="h-3 w-3 mr-1" /> What's next
@@ -188,18 +185,18 @@ function HomePage() {
               Upcoming events
             </h2>
           </div>
-          <Button asChild variant="ghost">
+          <Button asChild variant="ghost" className="-ml-3 sm:ml-0">
             <Link to="/events">
               All events <ArrowRight className="ml-1 h-4 w-4" />
             </Link>
           </Button>
         </div>
         {!eventsReady ? (
-          <EventGridSkeleton count={3} className="md:grid-cols-3" />
+          <EventGridSkeleton count={3} className="sm:grid-cols-2 md:grid-cols-3" />
         ) : upcoming.length === 0 ? (
           <p className="text-sm text-muted-foreground">No upcoming events yet.</p>
         ) : (
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-5 sm:gap-6 sm:grid-cols-2 md:grid-cols-3">
             {upcoming.map((e) => (
               <Card
                 key={e.id}
@@ -229,8 +226,8 @@ function HomePage() {
       </section>
 
       {/* Collaborate */}
-      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-20">
-        <div className="text-center mb-10">
+      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
+        <div className="text-center mb-6 sm:mb-10">
           <Badge variant="secondary" className="mb-3">
             <Handshake className="h-3 w-3 mr-1" /> Collaborate
           </Badge>
@@ -296,8 +293,8 @@ function HomePage() {
       </section>
 
       {/* Forum snippet */}
-      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-20">
-        <Card className="relative overflow-hidden border-primary/20 bg-gradient-primary p-6 sm:p-10 md:p-14 text-primary-foreground">
+      <section className="container mx-auto px-3 sm:px-4 md:px-6 py-12 sm:py-16 md:py-20">
+        <Card className="relative overflow-hidden border-primary/20 bg-gradient-primary p-5 sm:p-10 md:p-14 text-primary-foreground">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,white/20,transparent_50%)]" />
           <div className="relative max-w-2xl">
             <Badge className="bg-white/20 text-primary-foreground border-white/30 mb-3">

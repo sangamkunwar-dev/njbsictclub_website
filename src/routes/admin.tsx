@@ -13,7 +13,6 @@ import {
   CalendarClock,
   Ticket,
   Handshake,
-  ClipboardList,
   KeyRound,
   FileText,
   Receipt,
@@ -123,7 +122,6 @@ function AdminPage() {
   const [adminRecords, setAdminRecords] = useAdminRecordsStore();
   const inbox = useSubmissions("contact");
   const regs = useSubmissions("event_registration");
-  const apps = useSubmissions("membership_application");
   const subs = useSubmissions("subscriber");
 
   useEffect(() => {
@@ -142,7 +140,7 @@ function AdminPage() {
           defaultValue="projects"
           className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-5"
         >
-          <TabsList className="flex h-auto w-full shrink-0 flex-row justify-start gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1 lg:h-auto lg:w-64 lg:flex-col lg:items-stretch lg:overflow-y-auto lg:overflow-x-hidden lg:bg-transparent lg:p-0 [&>button]:justify-start [&>button]:rounded-lg [&>button]:px-3 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-medium [&>button]:transition-colors [&>button][data-state=active]:bg-primary/10 [&>button][data-state=active]:text-primary [&>button][data-state=active]:shadow-none">
+          <TabsList className="flex h-auto w-full shrink-0 flex-row justify-start gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1 admin-scrollbar lg:h-auto lg:w-64 lg:flex-col lg:items-stretch lg:overflow-y-auto lg:overflow-x-hidden lg:bg-transparent lg:p-0 [&>button]:shrink-0 [&>button]:justify-start [&>button]:whitespace-nowrap [&>button]:rounded-lg [&>button]:px-3 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-medium [&>button]:transition-colors [&>button][data-state=active]:bg-primary/10 [&>button][data-state=active]:text-primary [&>button][data-state=active]:shadow-none">
             <TabsTrigger value="projects">
               <FolderKanban className="h-4 w-4 mr-1.5" />
               Projects
@@ -180,13 +178,6 @@ function AdminPage() {
               RSVPs{" "}
               {regs.rows.length > 0 && (
                 <Badge className="ml-1.5 h-4 min-w-4 px-1 text-[10px]">{regs.rows.length}</Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="applications">
-              <ClipboardList className="h-4 w-4 mr-1.5" />
-              Applications{" "}
-              {apps.rows.length > 0 && (
-                <Badge className="ml-1.5 h-4 min-w-4 px-1 text-[10px]">{apps.rows.length}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="subscribers">
@@ -480,7 +471,7 @@ function AdminPage() {
                   />
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[640px] text-sm">
                     <thead className="text-xs text-muted-foreground uppercase border-b border-border">
                       <tr>
                         <th className="text-left py-2">Name</th>
@@ -778,7 +769,7 @@ function AdminPage() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[720px] text-sm">
                       <thead className="text-xs text-muted-foreground uppercase border-b border-border">
                         <tr>
                           <th className="text-left py-2">Event</th>
@@ -825,66 +816,6 @@ function AdminPage() {
                         })}
                       </tbody>
                     </table>
-                  </div>
-                )}
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="applications" className="mt-6">
-              <Card className="p-4 sm:p-6 border-border/50">
-                <h2 className="font-semibold mb-4">Membership applications ({apps.rows.length})</h2>
-                {apps.rows.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    No applications yet.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {apps.rows.map((a) => {
-                      const d = a.data as Record<string, string>;
-                      return (
-                        <div key={a.id} className="p-4 rounded-lg border border-border/50">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="font-medium">
-                                {d.name}{" "}
-                                <span className="text-xs text-muted-foreground font-normal">
-                                  · {d.email}
-                                </span>
-                              </div>
-                              <div className="text-xs text-muted-foreground mt-0.5">
-                                {d.department} · {d.year} · {formatAdminDate(a.created_at)}
-                              </div>
-                              {d.skills && (
-                                <div className="text-xs text-muted-foreground mt-1">
-                                  <span className="font-medium text-foreground">Skills:</span>{" "}
-                                  {d.skills}
-                                </div>
-                              )}
-                              <p className="text-sm mt-2 whitespace-pre-wrap">{d.reason}</p>
-                            </div>
-                            <div className="flex gap-1 shrink-0">
-                              <Button size="sm" variant="outline" asChild>
-                                <a href={`mailto:${d.email}`}>
-                                  <Mail className="h-4 w-4 mr-1.5" />
-                                  Reply
-                                </a>
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  if (confirm(`Delete application from ${d.name}?`)) {
-                                    void apps.remove(a.id).then(() => toast.success("Removed"));
-                                  }
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
                 )}
               </Card>

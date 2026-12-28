@@ -30,18 +30,18 @@ function ProjectsPage() {
   const list = projects.filter((p) => cat === "All" || p.category === cat);
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-12 md:py-16">
-      <div className="text-center mb-10">
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-12 md:py-16">
+      <div className="text-center mb-8 sm:mb-10">
         <Badge variant="secondary" className="mb-3">
           What we build
         </Badge>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display">Projects</h1>
-        <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto text-balance">
           Real, shipping projects with docs and live links — built entirely by members.
         </p>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
+      <div className="flex flex-wrap justify-center gap-2 mb-6 sm:mb-10">
         {CATS.map((c) => (
           <button
             key={c}
@@ -59,11 +59,11 @@ function ProjectsPage() {
       </div>
 
       {!ready ? (
-        <ProjectGridSkeleton count={6} />
+        <ProjectGridSkeleton count={6} className="sm:grid-cols-2 lg:grid-cols-3" />
       ) : list.length === 0 ? (
         <p className="text-center text-muted-foreground py-12">No projects in this category yet.</p>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {list.map((p) => (
             <Card
               key={p.id}
@@ -76,7 +76,7 @@ function ProjectsPage() {
                   className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
-              <div className="p-5 flex-1 flex flex-col">
+              <div className="p-4 sm:p-5 flex-1 flex flex-col">
                 <div className="flex items-center justify-between mb-2">
                   <Badge variant="outline">{p.category}</Badge>
                   <div className="flex gap-1 text-muted-foreground">

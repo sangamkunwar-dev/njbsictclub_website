@@ -319,9 +319,9 @@ function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-hero">
-      <div className="container mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
-        <div className="mb-8 flex flex-col gap-6 rounded-3xl border border-border/60 bg-card/80 p-5 shadow-card backdrop-blur sm:p-7 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
+      <div className="container mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:py-12">
+        <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:gap-6 rounded-3xl border border-border/60 bg-card/80 p-4 shadow-card backdrop-blur sm:p-7 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <div className="size-16 shrink-0 overflow-hidden rounded-2xl bg-primary/10 ring-1 ring-primary/20">
               {profile.avatar || user.avatar ? (
                 <img
@@ -338,21 +338,21 @@ function ProfilePage() {
                 </div>
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <Badge variant="secondary" className="mb-2">
                 Your profile
               </Badge>
-              <h1 className="text-3xl font-bold font-display tracking-tight md:text-4xl">
+              <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight md:text-4xl break-words">
                 {user.name}
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-xs sm:text-sm text-muted-foreground break-words">
                 {user.email} · <span className="capitalize">{user.role}</span>
                 {user.memberId && ` · `}
                 {user.memberId && <span className="font-mono text-primary">{user.memberId}</span>}
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {(user.role === "member" || user.role === "admin") && (
               <Button asChild variant="outline">
                 <Link to="/dashboard">Dashboard</Link>
@@ -373,8 +373,8 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card className="border-border/60 bg-card/90 p-6 shadow-card">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
+          <Card className="border-border/60 bg-card/90 p-4 sm:p-6 shadow-card">
             <Label className="mb-2 block">Profile photo</Label>
             <p className="mb-5 text-sm leading-6 text-muted-foreground">
               Use a clear headshot so other club members can recognize you.
@@ -426,7 +426,7 @@ function ProfilePage() {
             </div>
           </Card>
 
-          <Card className="p-6 border-border/50 md:col-span-2">
+          <Card className="p-4 sm:p-6 border-border/50 md:col-span-2">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="profile-phone">Phone number</Label>
@@ -486,7 +486,7 @@ function ProfilePage() {
             />
           </Card>
 
-          <Card className="p-6 border-border/50 md:col-span-2">
+          <Card className="p-4 sm:p-6 border-border/50 md:col-span-2">
             <Label className="text-base font-semibold">Social media links</Label>
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
               Usernames or full links both work. These appear on your shared profile card.
@@ -551,7 +551,7 @@ function ProfilePage() {
             </div>
           </Card>
 
-          <Card className="p-6 border-border/50">
+          <Card className="p-4 sm:p-6 border-border/50">
             <Label className="mb-2 flex items-center gap-1.5">
               <QrCode className="h-4 w-4" /> Member QR
             </Label>
@@ -600,10 +600,10 @@ function ProfilePage() {
           </Card>
         </div>
         {showPreview && (
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-4 sm:p-8">
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 sm:p-8">
             <div className="mx-auto max-w-3xl">
-              <div className="mb-6 flex items-center justify-between gap-3">
-                <h2 className="text-2xl font-bold">Profile preview</h2>
+              <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3">
+                <h2 className="text-xl sm:text-2xl font-bold">Profile preview</h2>
                 <Button variant="outline" onClick={() => setShowPreview(false)}>
                   <X className="mr-2 h-4 w-4" />
                   Close
@@ -703,7 +703,7 @@ function SharedProfileCard({
 
   return (
     <Card className="overflow-hidden border-border/50">
-      <div className="bg-primary/10 p-6 sm:p-8">
+      <div className="bg-primary/10 p-4 sm:p-8">
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           {profile.avatar ? (
             <img
@@ -716,9 +716,9 @@ function SharedProfileCard({
               {name.charAt(0).toUpperCase()}
             </div>
           )}
-          <div>
-            <h1 className="text-3xl font-bold">{name}</h1>
-            <p className="mt-1 text-muted-foreground">{email}</p>
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold break-words">{name}</h1>
+            <p className="mt-1 text-sm sm:text-base text-muted-foreground break-all">{email}</p>
             <p className="mt-2 text-sm capitalize">
               {role}
               {memberId ? ` · ${memberId}` : ""}
@@ -726,7 +726,7 @@ function SharedProfileCard({
           </div>
         </div>
       </div>
-      <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_180px]">
+      <div className="grid gap-5 sm:gap-6 p-4 sm:p-8 md:grid-cols-[1fr_180px]">
         {" "}
         <div className="space-y-6">
           <section>

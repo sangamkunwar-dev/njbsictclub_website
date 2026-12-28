@@ -12,6 +12,8 @@ export interface AppUser {
   avatar: string | null;
   role: UserRole;
   memberId?: string;
+  username?: string;
+  createdAt: string;
 }
 
 interface AuthContextValue {
@@ -66,6 +68,14 @@ function toAppUser(user: User): AppUser {
   // Clean up display name
   const rawName = meta.full_name ?? meta.name ?? (user.email ? user.email.split("@")[0] : "Member");
 
+  const email = user.email?.toLowerCase() ?? "";
+  const username =
+    typeof meta.username === "string" && meta.username.trim()
+      ? meta.username.trim()
+      : email.endsWith(MEMBER_EMAIL_DOMAIN)
+        ? email.split("@")[0]
+        : undefined;
+
   const app: AppUser = {
     id: user.id,
     email: user.email ?? null,
@@ -73,6 +83,8 @@ function toAppUser(user: User): AppUser {
     avatar: meta.avatar_url ?? meta.picture ?? null,
     role,
     memberId,
+    username,
+    createdAt: user.created_at ?? new Date().toISOString(),
   };
 
   try {

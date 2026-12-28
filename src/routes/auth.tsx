@@ -68,14 +68,14 @@ function AuthPage() {
   }, [user, redirect, nav]);
 
   return (
-    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-16 bg-hero">
+    <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-10 sm:py-16 bg-hero">
       <Card className="w-full max-w-md p-5 sm:p-8 border-border/50 shadow-elegant glass">
         <div className="flex justify-center mb-6">
           <Logo showText={false} className="scale-125" />
         </div>
         <h1 className="text-2xl font-bold font-display text-center">Welcome to ICT Club</h1>
         <p className="text-sm text-muted-foreground text-center mt-1 mb-6">
-          Sign in to RSVP for events and join the community.
+          Sign in to RSVP for events and access your member dashboard.
         </p>
 
         <Tabs defaultValue="signin">
@@ -498,8 +498,7 @@ function SignUpForm() {
         </Button>
       </div>
       <p className="text-[10px] text-muted-foreground text-center">
-        Want to become a member? Apply on the Join page — admins issue member logins with an NJBs
-        ID.
+        Member logins with an NJBs ID are issued by club admins.
       </p>
     </form>
   );

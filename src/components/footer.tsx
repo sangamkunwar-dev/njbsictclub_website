@@ -17,9 +17,9 @@ const SOCIAL_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border/50 bg-surface/50">
-      <div className="container mx-auto px-4 md:px-6 py-12 grid gap-10 md:grid-cols-4">
-        <div className="md:col-span-2">
+    <footer className="mt-12 md:mt-20 border-t border-border/50 bg-surface/50">
+      <div className="container mx-auto px-4 md:px-6 py-10 sm:py-12 grid grid-cols-2 gap-8 md:grid-cols-4 md:gap-10">
+        <div className="col-span-2">
           <Link to="/" className="inline-flex items-center gap-2.5 mb-4">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden ring-1 ring-border/60 bg-black shadow-elegant">
               <img src={LOGO_URL} alt="ICT Club NJBS" className="h-full w-full object-cover" />
@@ -35,7 +35,7 @@ export function Footer() {
             A community of students, developers, designers, and researchers at Nawa Jyoti English
             Boarding School building meaningful technology.
           </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {SOCIAL_LINKS.map(({ label, href, Icon }) => (
               <a
                 key={label}

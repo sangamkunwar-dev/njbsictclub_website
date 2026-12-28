@@ -29,18 +29,18 @@ function TeamPage() {
     .sort((a, b) => a.order - b.order);
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-12 md:py-16">
-      <div className="text-center mb-12">
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-12 md:py-16">
+      <div className="text-center mb-8 sm:mb-12">
         <Badge variant="secondary" className="mb-3">
           Our people
         </Badge>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display">Meet the team</h1>
-        <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto text-balance">
           Organized by hierarchy and department — every member listed here helps run the club.
         </p>
       </div>
 
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
+      <div className="flex flex-wrap justify-center gap-2 mb-6 sm:mb-10">
         {DEPTS.map((d) => (
           <button
             key={d}
@@ -64,28 +64,33 @@ function TeamPage() {
           No members in this department yet.
         </p>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {members.map((m) => (
             <div
               key={m.id}
-              className="group rounded-2xl border border-border/50 bg-surface-elevated p-6 hover:shadow-elegant hover:-translate-y-1 transition-all"
+              className="group flex h-full flex-col rounded-2xl border border-border/50 bg-surface-elevated p-3.5 sm:p-6 hover:shadow-elegant hover:-translate-y-1 transition-all"
             >
-              <div className="relative mb-4">
+              <div className="relative mb-3 sm:mb-4">
                 <img
                   src={m.avatar}
                   alt={m.name}
-                  className="mx-auto h-24 w-24 rounded-full ring-2 ring-primary/20 bg-muted"
+                  loading="lazy"
+                  className="mx-auto h-20 w-20 sm:h-24 sm:w-24 rounded-full ring-2 ring-primary/20 bg-muted object-cover"
                 />
                 <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-gradient-primary px-2 py-0.5 text-[10px] font-mono text-primary-foreground shadow-elegant">
                   #{m.order}
                 </div>
               </div>
-              <div className="text-center">
-                <h3 className="font-semibold">{m.name}</h3>
+              <div className="flex flex-1 flex-col text-center">
+                <h3 className="text-sm sm:text-base font-semibold text-balance">{m.name}</h3>
                 <p className="text-xs text-primary font-medium mt-0.5">{m.position}</p>
-                <p className="text-[10px] text-muted-foreground font-mono mt-1">{m.memberId}</p>
-                <p className="text-xs text-muted-foreground mt-3 line-clamp-2">{m.bio}</p>
-                <div className="flex flex-wrap justify-center gap-1 mt-3">
+                <p className="text-[10px] text-muted-foreground font-mono mt-1 break-all">
+                  {m.memberId}
+                </p>
+                <p className="text-[11px] sm:text-xs text-muted-foreground mt-2 sm:mt-3 line-clamp-2">
+                  {m.bio}
+                </p>
+                <div className="flex flex-wrap justify-center gap-1 mt-2 sm:mt-3">
                   {m.skills.slice(0, 3).map((s) => (
                     <span
                       key={s}
@@ -95,7 +100,7 @@ function TeamPage() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-4 flex justify-center gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
+                <div className="mt-auto pt-3 sm:pt-4 flex flex-wrap justify-center gap-1.5 sm:gap-2 opacity-80 sm:opacity-60 group-hover:opacity-100 transition-opacity">
                   {(() => {
                     const github = profileHref(m.socials.github, "github");
                     const instagram = profileHref(m.socials.instagram, "instagram");

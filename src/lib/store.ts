@@ -351,7 +351,7 @@ export interface Subscriber {
 
 /** Send a public form submission (contact, RSVP, application, subscribe). */
 export async function submitToInbox(
-  kind: "contact" | "event_registration" | "membership_application" | "subscriber",
+  kind: "contact" | "event_registration" | "subscriber",
   data: Record<string, unknown>,
   opts: { eventId?: string; userId?: string } = {},
 ) {

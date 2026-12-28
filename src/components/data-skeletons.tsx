@@ -9,7 +9,7 @@ export function ProjectGridSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-6 md:grid-cols-2 lg:grid-cols-3", className)}>
+    <div className={cn("grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3", className)}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-xl border border-border/50">
           <Skeleton className="aspect-[16/10] w-full rounded-none" />
@@ -41,11 +41,14 @@ export function MemberGridSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4", className)}>
+    <div className={cn("grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4", className)}>
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="rounded-2xl border border-border/50 bg-surface-elevated p-6">
-          <Skeleton className="mx-auto h-24 w-24 rounded-full" />
-          <div className="mt-4 space-y-2">
+        <div
+          key={i}
+          className="rounded-2xl border border-border/50 bg-surface-elevated p-3.5 sm:p-6"
+        >
+          <Skeleton className="mx-auto h-20 w-20 sm:h-24 sm:w-24 rounded-full" />
+          <div className="mt-3 sm:mt-4 space-y-2">
             <Skeleton className="mx-auto h-4 w-2/3" />
             <Skeleton className="mx-auto h-3 w-1/2" />
             <Skeleton className="mx-auto h-3 w-1/3" />
@@ -62,13 +65,13 @@ export function MemberGridSkeleton({
 
 export function LeadershipGridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="flex flex-col items-center rounded-2xl border border-border/60 bg-card p-5 shadow-card"
+          className="flex flex-col items-center rounded-2xl border border-border/60 bg-card p-3.5 sm:p-5 shadow-card"
         >
-          <Skeleton className="size-20 rounded-full" />
+          <Skeleton className="size-16 sm:size-20 rounded-full" />
           <Skeleton className="mt-3 h-4 w-3/4" />
           <Skeleton className="mt-2 h-3 w-1/2" />
         </div>
@@ -85,7 +88,7 @@ export function EventGridSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-6 md:grid-cols-2 lg:grid-cols-3", className)}>
+    <div className={cn("grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3", className)}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-xl border border-border/50">
           <Skeleton className="aspect-[16/9] w-full rounded-none" />
