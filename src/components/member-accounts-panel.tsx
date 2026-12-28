@@ -364,16 +364,18 @@ function AccountDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name</Label>
+            <Label htmlFor="member-login-name">Full name</Label>
             <Input
+              id="member-login-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Aayush Sharma"
             />
           </div>
           <div>
-            <Label>Member ID (used as username)</Label>
+            <Label htmlFor="member-login-id">Member ID (used as username)</Label>
             <Input
+              id="member-login-id"
               value={form.memberId}
               onChange={(e) =>
                 setForm({ ...form, memberId: e.target.value, username: e.target.value })
@@ -387,8 +389,9 @@ function AccountDialog({
             </p>
           </div>
           <div>
-            <Label>Password</Label>
+            <Label htmlFor="member-login-password">Password</Label>
             <Input
+              id="member-login-password"
               type="password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -459,13 +462,18 @@ function EditAccountDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Label htmlFor="edit-account-name">Full name</Label>
+            <Input
+              id="edit-account-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           </div>
           <div>
-            <Label>Member ID</Label>
+            <Label htmlFor="edit-account-id">Member ID</Label>
             <div className="flex gap-2">
               <Input
+                id="edit-account-id"
                 value={form.memberId}
                 onChange={(e) => setForm({ ...form, memberId: e.target.value })}
                 className="font-mono"
@@ -536,8 +544,9 @@ function ResetPasswordDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>New password</Label>
+            <Label htmlFor="reset-account-password">New password</Label>
             <Input
+              id="reset-account-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

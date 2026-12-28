@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   FolderKanban,
   Calendar,
@@ -989,9 +989,9 @@ function AdminRecordDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label>Record type</Label>
+              <Label htmlFor="record-type">Record type</Label>
               <Select value={type} onValueChange={(value) => setType(value as AdminRecord["type"])}>
-                <SelectTrigger>
+                <SelectTrigger id="record-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1025,12 +1025,12 @@ function AdminRecordDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Status</Label>
+              <Label htmlFor="record-status">Status</Label>
               <Select
                 value={status}
                 onValueChange={(value) => setStatus(value as NonNullable<AdminRecord["status"]>)}
               >
-                <SelectTrigger disabled={type !== "bill"}>
+                <SelectTrigger id="record-status" disabled={type !== "bill"}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1111,6 +1111,7 @@ function ImagePicker({
   owner: string;
 }) {
   const [uploading, setUploading] = useState(false);
+  const urlId = useId();
   const handleFile = async (file: File) => {
     setUploading(true);
     try {
@@ -1124,7 +1125,7 @@ function ImagePicker({
   };
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label htmlFor={urlId}>{label}</Label>
       <div className="flex items-center gap-3">
         <div className="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted">
           {value ? (
@@ -1154,6 +1155,7 @@ function ImagePicker({
         </label>
       </div>
       <Input
+        id={urlId}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Or paste an image URL"
@@ -1209,15 +1211,17 @@ function ProjectDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="project-title">Title</Label>
             <Input
+              id="project-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="project-description">Description</Label>
             <Textarea
+              id="project-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1231,12 +1235,12 @@ function ProjectDialog({
             owner={form.id}
           />
           <div>
-            <Label>Category</Label>
+            <Label htmlFor="project-category">Category</Label>
             <Select
               value={form.category}
               onValueChange={(v) => setForm({ ...form, category: v as Project["category"] })}
             >
-              <SelectTrigger>
+              <SelectTrigger id="project-category">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1332,15 +1336,17 @@ function EventDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="event-title">Title</Label>
             <Input
+              id="event-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="event-description">Description</Label>
             <Textarea
+              id="event-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1348,16 +1354,18 @@ function EventDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Date & time</Label>
+              <Label htmlFor="event-date">Date &amp; time</Label>
               <Input
+                id="event-date"
                 type="datetime-local"
                 value={dateForInput}
                 onChange={(e) => setForm({ ...form, date: dateTimeLocalToIso(e.target.value) })}
               />
             </div>
             <div>
-              <Label>Location</Label>
+              <Label htmlFor="event-location">Location</Label>
               <Input
+                id="event-location"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
               />
@@ -1372,12 +1380,12 @@ function EventDialog({
           />
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="event-status">Status</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm({ ...form, status: v as Event["status"] })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="event-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1387,8 +1395,9 @@ function EventDialog({
               </Select>
             </div>
             <div>
-              <Label>Attendees</Label>
+              <Label htmlFor="event-attendees">Attendees</Label>
               <Input
+                id="event-attendees"
                 type="number"
                 value={form.attendees}
                 onChange={(e) => setForm({ ...form, attendees: Number(e.target.value) || 0 })}
@@ -1405,7 +1414,7 @@ function EventDialog({
 
           <div className="border-t border-border pt-3">
             <div className="flex items-center justify-between mb-2">
-              <Label>RSVP form — extra questions</Label>
+              <p className="text-sm font-medium leading-none">RSVP form — extra questions</p>
               <Button type="button" size="sm" variant="outline" onClick={addField}>
                 <Plus className="h-3.5 w-3.5 mr-1" />
                 Add field
@@ -1422,6 +1431,7 @@ function EventDialog({
                 <div key={f.id} className="rounded-lg border border-border/50 p-3 space-y-2">
                   <div className="flex gap-2">
                     <Input
+                      aria-label="Question label"
                       placeholder="Question label"
                       value={f.label}
                       onChange={(e) => updateField(f.id, { label: e.target.value })}
@@ -1430,7 +1440,7 @@ function EventDialog({
                       value={f.type}
                       onValueChange={(v) => updateField(f.id, { type: v as CustomField["type"] })}
                     >
-                      <SelectTrigger className="w-32">
+                      <SelectTrigger aria-label="Answer type" className="w-32">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1443,6 +1453,7 @@ function EventDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      aria-label="Remove question"
                       className="text-destructive"
                       onClick={() => removeField(f.id)}
                     >
@@ -1451,6 +1462,7 @@ function EventDialog({
                   </div>
                   {f.type === "select" && (
                     <Input
+                      aria-label="Options, comma-separated"
                       placeholder="Options, comma-separated (Yes, No, Maybe)"
                       value={(f.options ?? []).join(", ")}
                       onChange={(e) =>
@@ -1565,15 +1577,17 @@ function MemberDialog({
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Name</Label>
+              <Label htmlFor="member-name">Name</Label>
               <Input
+                id="member-name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
             <div>
-              <Label>Member ID</Label>
+              <Label htmlFor="member-id">Member ID</Label>
               <Input
+                id="member-id"
                 value={form.memberId}
                 onChange={(e) => setForm({ ...form, memberId: e.target.value })}
                 className="font-mono"
@@ -1582,15 +1596,17 @@ function MemberDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Position</Label>
+              <Label htmlFor="member-position">Position</Label>
               <Input
+                id="member-position"
                 value={form.position}
                 onChange={(e) => setForm({ ...form, position: e.target.value })}
               />
             </div>
             <div>
-              <Label>Department</Label>
+              <Label htmlFor="member-department">Department</Label>
               <Input
+                id="member-department"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
               />
@@ -1605,8 +1621,9 @@ function MemberDialog({
               owner={form.id}
             />
             <div>
-              <Label>Order</Label>
+              <Label htmlFor="member-order">Order</Label>
               <Input
+                id="member-order"
                 type="number"
                 value={form.order}
                 onChange={(e) => setForm({ ...form, order: Number(e.target.value) || 99 })}
@@ -1614,8 +1631,9 @@ function MemberDialog({
             </div>
           </div>
           <div>
-            <Label>Bio</Label>
+            <Label htmlFor="member-bio">Bio</Label>
             <Textarea
+              id="member-bio"
               rows={2}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
@@ -1746,24 +1764,27 @@ function MeetingDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="meeting-title">Title</Label>
             <Input
+              id="meeting-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Date & time</Label>
+              <Label htmlFor="meeting-date">Date &amp; time</Label>
               <Input
+                id="meeting-date"
                 type="datetime-local"
                 value={dateForInput}
                 onChange={(e) => setForm({ ...form, date: dateTimeLocalToIso(e.target.value) })}
               />
             </div>
             <div>
-              <Label>Location</Label>
+              <Label htmlFor="meeting-location">Location</Label>
               <Input
+                id="meeting-location"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 placeholder="Room 204 / Zoom"
@@ -1771,16 +1792,18 @@ function MeetingDialog({
             </div>
           </div>
           <div>
-            <Label>Agenda</Label>
+            <Label htmlFor="meeting-agenda">Agenda</Label>
             <Textarea
+              id="meeting-agenda"
               rows={3}
               value={form.agenda}
               onChange={(e) => setForm({ ...form, agenda: e.target.value })}
             />
           </div>
           <div>
-            <Label>Access window (minutes after QR scan)</Label>
+            <Label htmlFor="meeting-access-minutes">Access window (minutes after QR scan)</Label>
             <Input
+              id="meeting-access-minutes"
               type="number"
               min={5}
               max={1440}
@@ -1851,15 +1874,17 @@ function TaskDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="task-title">Title</Label>
             <Input
+              id="task-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="task-description">Description</Label>
             <Textarea
+              id="task-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1867,14 +1892,14 @@ function TaskDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Priority</Label>
+              <Label htmlFor="task-priority">Priority</Label>
               <Select
                 value={form.priority}
                 onValueChange={(v) =>
                   setForm({ ...form, priority: v as BroadcastTask["priority"] })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="task-priority">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1885,8 +1910,9 @@ function TaskDialog({
               </Select>
             </div>
             <div>
-              <Label>Due date</Label>
+              <Label htmlFor="task-due-date">Due date</Label>
               <Input
+                id="task-due-date"
                 type="date"
                 value={dueForInput}
                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
@@ -1938,11 +1964,15 @@ function PartnerDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Label htmlFor="partner-name">Name</Label>
+            <Input
+              id="partner-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           </div>
           <div>
-            <Label>Logo</Label>
+            <Label htmlFor="partner-logo">Logo</Label>
             {form.logo && (
               <div className="mt-1 mb-2 flex items-center gap-2">
                 <img
@@ -1961,6 +1991,7 @@ function PartnerDialog({
               </div>
             )}
             <Input
+              id="partner-logo"
               type="file"
               accept="image/*"
               onChange={(e) => {
@@ -1977,8 +2008,9 @@ function PartnerDialog({
             />
           </div>
           <div>
-            <Label>Short description</Label>
+            <Label htmlFor="partner-description">Short description</Label>
             <Textarea
+              id="partner-description"
               rows={2}
               value={form.description ?? ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -2009,6 +2041,7 @@ function TagInput({
   input: string;
   setInput: (v: string) => void;
 }) {
+  const inputId = useId();
   const add = () => {
     const v = input.trim();
     if (!v) return;
@@ -2017,7 +2050,7 @@ function TagInput({
   };
   return (
     <div>
-      <Label>{label}</Label>
+      <Label htmlFor={inputId}>{label}</Label>
       <div className="flex flex-wrap gap-1.5 mb-2 mt-1.5">
         {value.map((t) => (
           <Badge
@@ -2026,7 +2059,11 @@ function TagInput({
             className="gap-1 bg-primary/10 text-primary border-primary/20"
           >
             {t}
-            <button type="button" onClick={() => setValue(value.filter((x) => x !== t))}>
+            <button
+              type="button"
+              aria-label={`Remove ${t}`}
+              onClick={() => setValue(value.filter((x) => x !== t))}
+            >
               ×
             </button>
           </Badge>
@@ -2034,10 +2071,11 @@ function TagInput({
       </div>
       <div className="flex gap-2">
         <Input
+          id={inputId}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
               e.preventDefault();
               add();
             }
