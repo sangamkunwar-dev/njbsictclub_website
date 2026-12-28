@@ -2,11 +2,6 @@ import { useRef, type PointerEvent } from "react";
 import { Github, Instagram, Linkedin, Mail, Twitter } from "lucide-react";
 import type { TeamMember } from "@/lib/mock-data";
 import { profileHref } from "@/lib/profile-links";
-import { cn } from "@/lib/utils";
-
-// Hidden until hover/focus on mouse devices; always visible on touch screens.
-const REVEAL_ON_HOVER =
-  "[@media(hover:hover)]:translate-y-1.5 [@media(hover:hover)]:opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none";
 
 export function LeaderCard({ member }: { member: TeamMember }) {
   const cardRef = useRef<HTMLElement>(null);
@@ -35,7 +30,7 @@ export function LeaderCard({ member }: { member: TeamMember }) {
       href: socialsInput.email ? `mailto:${socialsInput.email}` : "",
       icon: Mail,
     },
-  ].filter((item): item is typeof item & { href: string } => Boolean(item.href));
+  ];
 
   const initials = member.name
     .split(" ")
@@ -77,15 +72,10 @@ export function LeaderCard({ member }: { member: TeamMember }) {
       <h3 className="text-sm font-semibold leading-5">{member.name}</h3>
       <p className="mt-0.5 text-xs font-medium text-primary">{member.position}</p>
 
-      {socials.length > 0 && (
-        <div className="mt-3 flex h-7 w-full items-center justify-center">
-          <div
-            className={cn(
-              "flex flex-wrap items-center justify-center gap-1 transition-all duration-500 ease-out",
-              REVEAL_ON_HOVER,
-            )}
-          >
-            {socials.map(({ label, href, icon: Icon }) => (
+      <div className="mt-3 flex min-h-7 w-full items-center justify-center">
+        <div className="flex flex-wrap items-center justify-center gap-1">
+          {socials.map(({ label, href, icon: Icon }) =>
+            href ? (
               <a
                 key={label}
                 href={href}
@@ -98,10 +88,18 @@ export function LeaderCard({ member }: { member: TeamMember }) {
               >
                 <Icon className="size-3" />
               </a>
-            ))}
-          </div>
+            ) : (
+              <span
+                key={label}
+                aria-hidden
+                className="flex size-6 items-center justify-center rounded-full border border-border/40 bg-background/60 text-muted-foreground/35"
+              >
+                <Icon className="size-3" />
+              </span>
+            ),
+          )}
         </div>
-      )}
+      </div>
     </article>
   );
 }
