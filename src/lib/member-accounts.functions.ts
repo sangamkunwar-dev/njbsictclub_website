@@ -71,6 +71,7 @@ export const createMemberAccount = async ({
   password: string;
   name: string;
   memberId: string;
+  email?: string;
 }>) => {
   if (!data) throw new Error("Member details are missing. Please complete the form and try again.");
   const memberId = data.memberId.trim().toUpperCase();
@@ -80,18 +81,20 @@ export const createMemberAccount = async ({
     password: data.password,
     name: data.name?.trim() ?? "",
     memberId,
+    email: data.email?.trim().toLowerCase() || "",
   });
 };
 
 export const updateMemberAccount = async ({
   data,
-}: Call<{ userId: string; name: string; memberId: string }>) => {
+}: Call<{ userId: string; name: string; memberId: string; email?: string }>) => {
   if (!data) throw new Error("Member details are missing. Please try again.");
   return callAdmin<{ ok: true }>({
     op: "update",
     userId: data.userId,
     name: data.name?.trim() ?? "",
     memberId: data.memberId.trim().toUpperCase(),
+    email: data.email?.trim().toLowerCase() || "",
   });
 };
 

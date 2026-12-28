@@ -29,6 +29,7 @@ export interface MemberAccount {
   username: string;
   name: string;
   memberId: string;
+  email?: string;
   createdAt: string;
 }
 

@@ -25,6 +25,7 @@ import {
   CLUB_ADMIN_MEMBER_ID,
 } from "@/lib/member-accounts";
 import { requestMemberPasswordReset } from "@/lib/member-accounts.functions";
+import { findMemberLoginByEmail, resolveSignInEmail } from "@/lib/member-login-emails";
 
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
@@ -138,9 +139,16 @@ function SignInForm() {
       return;
     }
     setLoading(true);
-    // Admin-created member logins use a username; everyone else uses their email.
+    // Admin-created member logins use <username>@njbsict.club internally, while
+    // members may type either their member ID/username or the email the admin saved.
+    let loginEmail: string;
+    try {
+      loginEmail = await resolveSignInEmail(r.data.identifier);
+    } catch {
+      loginEmail = usernameToEmail(r.data.identifier);
+    }
     const { error } = await supabase.auth.signInWithPassword({
-      email: usernameToEmail(r.data.identifier),
+      email: loginEmail,
       password: r.data.password,
     });
     setLoading(false);
@@ -152,7 +160,7 @@ function SignInForm() {
             r.data.identifier.trim().toLowerCase(),
           )
             ? `Admin login failed. Use Google or ${CLUB_ADMIN_EMAIL} with the password configured in Supabase Auth.`
-            : "Member ID or password is incorrect. Use the exact Member ID given by the admin.",
+            : "Email, Member ID, username, or password is incorrect. Check the details given by the admin.",
         );
       } else if (message.includes("email not confirmed")) {
         toast.error("Please confirm this email address before signing in.");
@@ -165,7 +173,7 @@ function SignInForm() {
   return (
     <form onSubmit={submit} className="space-y-4 mt-4">
       <div>
-        <Label htmlFor="signin-identifier">Email or member username</Label>
+        <Label htmlFor="signin-identifier">Email, member ID, or username</Label>
         <Input
           id="signin-identifier"
           type="text"
@@ -173,12 +181,12 @@ function SignInForm() {
           autoComplete="username"
           value={form.identifier}
           onChange={(e) => setForm({ ...form, identifier: e.target.value })}
-          placeholder="you@example.com or your username"
+          placeholder="you@example.com or NJBS121341234"
           required
         />
         <p className="mt-1 text-[10px] text-muted-foreground">
-          Admin login: use Google, {CLUB_ADMIN_EMAIL}, or admin ID {CLUB_ADMIN_MEMBER_ID}. Members
-          use their exact Member ID.
+          Members can use their Member ID, username, or the email added by the admin. Admin login:
+          use Google, {CLUB_ADMIN_EMAIL}, or admin ID {CLUB_ADMIN_MEMBER_ID}.
         </p>
       </div>
       <div>
@@ -258,11 +266,24 @@ function ForgotPasswordDialog() {
     try {
       const isRealEmail = value.includes("@") && !value.endsWith(`@${MEMBER_EMAIL_DOMAIN}`);
       if (isRealEmail) {
-        const { error } = await supabase.auth.resetPasswordForEmail(value, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (error) throw new Error(error.message);
-        toast.success("Reset link sent — check your inbox.");
+        const member = await findMemberLoginByEmail(value);
+        if (member) {
+          await requestReset({
+            data: {
+              username: member.username,
+              note: [note.trim(), `Email: ${value}`].filter(Boolean).join(" · "),
+            },
+          });
+          toast.success(
+            "Recovery request sent. The club admin will send a secure reset link to the member's registered email.",
+          );
+        } else {
+          const { error } = await supabase.auth.resetPasswordForEmail(value, {
+            redirectTo: `${window.location.origin}/reset-password`,
+          });
+          if (error) throw new Error(error.message);
+          toast.success("Reset link sent — check your inbox.");
+        }
       } else {
         const isMemberId = /^(njb|njbs|member)[-_ ]?[a-z0-9]+$/i.test(value);
         const username = isMemberId
@@ -315,8 +336,8 @@ function ForgotPasswordDialog() {
               placeholder="you@example.com or NJBS121348789"
             />
             <p className="mt-1 text-[10px] text-muted-foreground">
-              Email accounts receive a secure reset link. Member IDs and usernames are sent to the
-              club admin, who sends the reset link to the member&apos;s registered email.
+              Visitor accounts receive a secure reset link by email. Member emails, IDs, and
+              usernames are sent to the club admin, who shares a reset link with the member.
             </p>
           </div>
           <div>

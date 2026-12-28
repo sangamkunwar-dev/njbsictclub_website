@@ -182,7 +182,9 @@ end $$;
 
 -- Member logins are created by the server-side admin functions through
 -- Supabase Auth. Do not insert into auth.users manually.
--- Their internal email is username@njbsict.club.
+-- Their internal email is username@njbsict.club. Optional real emails added by
+-- the admin are stored in app_data under the key 'member_login_emails' so
+-- members can sign in with either their username (member ID) or that email.
 
 -- Team member GitHub organization and website URLs are stored in the JSON
 -- value for the `team` row, for example:

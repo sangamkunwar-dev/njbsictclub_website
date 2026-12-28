@@ -23,6 +23,11 @@ import {
   updateMemberAccount,
 } from "@/lib/member-accounts.functions";
 import { randomMemberId, type MemberAccount } from "@/lib/member-accounts";
+import {
+  fetchMemberLoginEmails,
+  removeMemberLoginEmail,
+  saveMemberLoginEmail,
+} from "@/lib/member-login-emails";
 import { useSubmissions } from "@/lib/store";
 
 function errMsg(e: unknown) {
@@ -51,12 +56,21 @@ export function MemberAccountsPanel() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await list({ data: { accessToken: await authToken() } });
+      const [data, emails] = await Promise.all([
+        list({ data: { accessToken: await authToken() } }),
+        fetchMemberLoginEmails(),
+      ]);
+      const emailByUsername = new Map(emails.map((entry) => [entry.username, entry.email]));
+      const withEmails = (accounts: MemberAccount[]) =>
+        accounts.map((account) => ({
+          ...account,
+          email: account.email || emailByUsername.get(account.username.toLowerCase()) || "",
+        }));
       // ✅ FIX: Ensure the response is actually an array before setting state
       if (Array.isArray(data)) {
-        setRows(data);
+        setRows(withEmails(data));
       } else if (data && typeof data === "object" && "data" in data && Array.isArray(data.data)) {
-        setRows(data.data as MemberAccount[]);
+        setRows(withEmails(data.data as MemberAccount[]));
       } else {
         setRows([]);
       }
@@ -84,11 +98,12 @@ export function MemberAccountsPanel() {
       const text = String(value ?? "");
       return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
-    const headers = ["Username", "Full name", "Member ID", "Created"];
+    const headers = ["Username", "Email", "Full name", "Member ID", "Created"];
     const csv = [
       headers,
       ...safeRows.map((account) => [
         account.username,
+        account.email ?? "",
         account.name,
         account.memberId,
         account.createdAt,
@@ -116,8 +131,9 @@ export function MemberAccountsPanel() {
               Member logins ({safeRows.length})
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Create a username + password for each member. They sign in on the Sign in tab with
-              that username, and their dashboard shows a joining receipt.
+              Create a username + password for each member, and add their email if you have it. They
+              sign in on the Sign in tab with their Member ID, username, or that email — and their
+              dashboard shows a joining receipt.
             </p>
           </div>
           <div className="flex flex-wrap gap-2 sm:shrink-0">
@@ -136,7 +152,12 @@ export function MemberAccountsPanel() {
             <AccountDialog
               onSave={async (v) => {
                 await createMemberAccount({ data: v });
-                toast.success(`Login created for ${v.username}`);
+                await saveMemberLoginEmail(v.username, v.email);
+                toast.success(
+                  v.email
+                    ? `Login created for ${v.username} — they can sign in with their username or ${v.email}`
+                    : `Login created for ${v.username}`,
+                );
                 await refresh();
               }}
               trigger={
@@ -169,6 +190,11 @@ export function MemberAccountsPanel() {
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     username: <span className="font-mono">{a.username}</span>
+                    {a.email ? (
+                      <>
+                        {" · "}email: <span className="font-mono">{a.email}</span>
+                      </>
+                    ) : null}
                   </div>
                 </div>
                 <div className="flex w-full items-center justify-end gap-0.5 sm:w-auto sm:shrink-0">
@@ -189,6 +215,7 @@ export function MemberAccountsPanel() {
                       await update({
                         data: { userId: a.id, ...v },
                       });
+                      await saveMemberLoginEmail(a.username, v.email);
                       toast.success("Member updated");
                       await refresh();
                     }}
@@ -210,6 +237,7 @@ export function MemberAccountsPanel() {
                       if (!confirm(`Delete login "${a.username}"?`)) return;
                       void authToken()
                         .then((accessToken) => remove({ data: { userId: a.id, accessToken } }))
+                        .then(() => removeMemberLoginEmail(a.username))
                         .then(() => {
                           toast.success("Login deleted");
                           return refresh();
@@ -317,6 +345,7 @@ function AccountDialog({
     password: string;
     name: string;
     memberId: string;
+    email: string;
   }) => Promise<void>;
   trigger: React.ReactNode;
 }) {
@@ -324,7 +353,7 @@ function AccountDialog({
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState(() => {
     const id = randomMemberId();
-    return { username: id, password: "", name: "", memberId: id };
+    return { username: id, password: "", name: "", memberId: id, email: "" };
   });
 
   const submit = async (e: React.FormEvent) => {
@@ -336,10 +365,15 @@ function AccountDialog({
     setBusy(true);
     try {
       const memberId = form.memberId.trim().toUpperCase();
-      await onSave({ ...form, username: memberId.toLowerCase(), memberId });
+      await onSave({
+        ...form,
+        username: memberId.toLowerCase(),
+        memberId,
+        email: form.email.trim(),
+      });
       setOpen(false);
       const nextId = randomMemberId();
-      setForm({ username: nextId, password: "", name: "", memberId: nextId });
+      setForm({ username: nextId, password: "", name: "", memberId: nextId, email: "" });
     } catch (err) {
       const message = errMsg(err);
       toast.error(
@@ -389,6 +423,20 @@ function AccountDialog({
             </p>
           </div>
           <div>
+            <Label htmlFor="member-login-email">Member email (optional)</Label>
+            <Input
+              id="member-login-email"
+              type="email"
+              autoComplete="off"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="member@example.com"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              If added, the member can sign in with this email or with their member ID / username.
+            </p>
+          </div>
+          <div>
             <Label htmlFor="member-login-password">Password</Label>
             <Input
               id="member-login-password"
@@ -415,13 +463,14 @@ function EditAccountDialog({
   onSave,
 }: {
   account: MemberAccount;
-  onSave: (v: { name: string; memberId: string }) => Promise<void>;
+  onSave: (v: { name: string; memberId: string; email: string }) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({
     name: account.name,
     memberId: account.memberId,
+    email: account.email ?? "",
   });
 
   useEffect(() => {
@@ -429,9 +478,10 @@ function EditAccountDialog({
       setForm({
         name: account.name,
         memberId: account.memberId,
+        email: account.email ?? "",
       });
     }
-  }, [open, account.name, account.memberId]);
+  }, [open, account.name, account.memberId, account.email]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -490,6 +540,21 @@ function EditAccountDialog({
             </div>
             <p className="text-[11px] text-muted-foreground mt-1">
               The sign-in username stays <span className="font-mono">{account.username}</span>.
+            </p>
+          </div>
+          <div>
+            <Label htmlFor={`edit-account-email-${account.id}`}>Member email (optional)</Label>
+            <Input
+              id={`edit-account-email-${account.id}`}
+              type="email"
+              autoComplete="off"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="member@example.com"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Lets the member sign in with their email as well as their member ID. Clear it to
+              remove email sign-in.
             </p>
           </div>
           <DialogFooter>
