@@ -1,10 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ExternalLink, Globe, Github, Linkedin, Mail, QrCode } from "lucide-react";
+import {
+  ArrowLeft,
+  ExternalLink,
+  Globe,
+  Github,
+  Instagram,
+  Linkedin,
+  Mail,
+  Phone,
+  QrCode,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
+import { profileHref, websiteUrl } from "@/lib/profile-links";
 
 export const Route = createFileRoute("/$slug")({ component: PublicProfilePage });
 
@@ -16,7 +27,9 @@ type SharedProfile = {
   profile: {
     bio: string;
     skills: string[];
+    phone?: string;
     github: string;
+    instagram?: string;
     linkedin: string;
     twitter: string;
     website?: string;
@@ -45,7 +58,7 @@ function PublicProfilePage() {
   if (missing)
     return (
       <main className="flex min-h-screen items-center justify-center px-4">
-        <Card className="max-w-md p-8 text-center">
+        <Card className="w-full max-w-md p-6 text-center sm:p-8">
           <h1 className="text-2xl font-bold">Profile not found</h1>
           <p className="mt-2 leading-6 text-muted-foreground">
             This profile link may have expired or does not exist.
@@ -68,26 +81,28 @@ function PublicProfilePage() {
 
   const { profile: details } = profile;
   const links = [
-    { label: "Website", href: details.website, icon: Globe },
-    { label: "GitHub", href: details.github, icon: Github },
-    { label: "LinkedIn", href: details.linkedin, icon: Linkedin },
-    { label: "X / Twitter", href: details.twitter, icon: ExternalLink },
+    { label: "Website", href: websiteUrl(details.website), icon: Globe },
+    { label: "GitHub", href: profileHref(details.github, "github"), icon: Github },
+    { label: "Instagram", href: profileHref(details.instagram, "instagram"), icon: Instagram },
+    { label: "LinkedIn", href: profileHref(details.linkedin, "linkedin"), icon: Linkedin },
+    { label: "X / Twitter", href: profileHref(details.twitter, "twitter"), icon: ExternalLink },
   ].filter((item): item is typeof item & { href: string } => Boolean(item.href));
+  const phoneHref = details.phone ? `tel:${details.phone.replace(/[\s()-]+/g, "")}` : "";
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-        <header className="mb-8 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
+      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6 lg:py-10">
+        <header className="mb-6 sm:mb-8 flex items-center justify-between gap-3 sm:gap-4">
+          <Link to="/" className="flex min-w-0 items-center gap-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-sm font-bold text-primary-foreground">
               NJ
             </span>
-            <span>
+            <span className="min-w-0">
               <span className="block text-sm font-semibold tracking-tight">NJBS ICT Club</span>
               <span className="block text-xs text-muted-foreground">Member directory</span>
             </span>
           </Link>
-          <Button asChild variant="outline" size="sm" className="rounded-full bg-card">
+          <Button asChild variant="outline" size="sm" className="shrink-0 rounded-full bg-card">
             <Link to="/">
               <ArrowLeft data-icon="inline-start" />
               Home
@@ -96,9 +111,9 @@ function PublicProfilePage() {
         </header>
 
         <Card className="overflow-hidden border-border/70 bg-card shadow-card">
-          <div className="border-b bg-muted/30 px-5 py-8 sm:px-10 sm:py-10">
-            <div className="flex items-center justify-between gap-4">
-              <div>
+          <div className="border-b bg-muted/30 px-4 py-6 sm:px-10 sm:py-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0">
                 <p className="text-sm font-medium text-primary">Member profile</p>
                 <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
                   NJBS ICT Club · Public directory
@@ -106,14 +121,14 @@ function PublicProfilePage() {
               </div>
               <Badge
                 variant="outline"
-                className="rounded-full bg-card px-3 py-1 text-xs font-medium"
+                className="shrink-0 rounded-full bg-card px-3 py-1 text-xs font-medium"
               >
                 Verified profile
               </Badge>
             </div>
           </div>
-          <div className="px-5 pb-8 sm:px-10 sm:pb-10">
-            <div className="-mt-10 flex flex-col gap-6 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
+          <div className="px-4 pb-8 sm:px-10 sm:pb-10">
+            <div className="-mt-10 flex flex-col gap-5 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
                 <div className="flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-8 border-card bg-primary text-4xl font-bold text-primary-foreground shadow-card sm:size-32">
                   {details.avatar ? (
@@ -137,24 +152,24 @@ function PublicProfilePage() {
                     </span>
                   )}
                 </div>
-                <div className="pb-1">
+                <div className="min-w-0 pb-1">
                   <Badge
                     variant="secondary"
                     className="mb-3 rounded-full px-3 py-1 text-xs font-medium capitalize"
                   >
                     {profile.role}
                   </Badge>
-                  <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                  <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl break-words">
                     {profile.name}
                   </h1>
-                  <p className="mt-2.5 flex items-center gap-2 text-sm leading-6 text-muted-foreground">
-                    <Mail data-icon="inline-start" />
-                    {profile.email}
+                  <p className="mt-2.5 flex min-w-0 items-start gap-2 text-sm leading-6 text-muted-foreground">
+                    <Mail data-icon="inline-start" className="mt-1 shrink-0" />
+                    <span className="min-w-0 break-all">{profile.email}</span>
                   </p>
                 </div>
               </div>
               {profile.memberId && (
-                <div className="rounded-2xl border bg-muted/40 px-4 py-3 sm:min-w-44 sm:text-right">
+                <div className="w-fit max-w-full rounded-2xl border bg-muted/40 px-4 py-3 sm:min-w-44 sm:text-right">
                   <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                     Member ID
                   </p>
@@ -165,7 +180,7 @@ function PublicProfilePage() {
               )}
             </div>
 
-            <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+            <div className="mt-8 sm:mt-10 grid gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
               <div className="space-y-10">
                 <section>
                   <p className="text-sm font-semibold text-foreground">About</p>
@@ -197,7 +212,51 @@ function PublicProfilePage() {
                   </div>
                 </section>
                 <section>
-                  <p className="text-sm font-semibold text-foreground">Connect</p>
+                  <p className="text-sm font-semibold text-foreground">Contact details</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {profile.email && (
+                      <a
+                        href={`mailto:${profile.email}`}
+                        className="group flex items-center gap-3 rounded-2xl border bg-muted/20 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Mail className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-muted-foreground">
+                            Email
+                          </span>
+                          <span className="block truncate text-sm font-medium group-hover:text-primary">
+                            {profile.email}
+                          </span>
+                        </span>
+                      </a>
+                    )}
+                    {details.phone && (
+                      <a
+                        href={phoneHref}
+                        className="group flex items-center gap-3 rounded-2xl border bg-muted/20 p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                          <Phone className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-xs font-medium text-muted-foreground">
+                            Phone
+                          </span>
+                          <span className="block truncate text-sm font-medium group-hover:text-primary">
+                            {details.phone}
+                          </span>
+                        </span>
+                      </a>
+                    )}
+                    {!profile.email && !details.phone && (
+                      <p className="text-sm text-muted-foreground">No contact details added yet.</p>
+                    )}
+                  </div>
+                </section>
+                <section>
+                  <p className="text-sm font-semibold text-foreground">Social media</p>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     {links.length ? (
                       links.map(({ label, href, icon: Icon }) => (

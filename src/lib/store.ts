@@ -24,27 +24,6 @@ const inflight = new Map<string, Promise<unknown>>();
 // Bumped on every local write so a slower in-flight fetch can't clobber it.
 const version = new Map<string, number>();
 
-const snapKey = (key: string) => `ict-snap-${key}`;
-
-function readSnapshot<T>(key: string): T | undefined {
-  if (typeof window === "undefined") return undefined;
-  try {
-    const raw = localStorage.getItem(snapKey(key));
-    return raw ? (JSON.parse(raw) as T) : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function writeSnapshot(key: string, value: unknown) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(snapKey(key), JSON.stringify(value));
-  } catch {
-    /* ignore */
-  }
-}
-
 function notify(key: string) {
   listeners.get(key)?.forEach((fn) => fn());
 }
@@ -60,7 +39,6 @@ function subscribe(key: string, fn: Listener) {
 function commit(key: string, value: unknown) {
   cache.set(key, value);
   loaded.add(key);
-  writeSnapshot(key, value);
   notify(key);
 }
 
@@ -70,12 +48,28 @@ async function loadKey<T>(key: string, seed: T): Promise<T> {
   if (existing) return existing as Promise<T>;
   const startVersion = version.get(key) ?? 0;
   const p = (async () => {
-    const { data } = await supabase.from("app_data").select("value").eq("key", key).maybeSingle();
-    // A local write happened while fetching — keep the local value.
-    if ((version.get(key) ?? 0) !== startVersion) return cache.get(key) as T;
-    const value = (data?.value ?? seed) as T;
-    commit(key, value);
-    return value;
+    const empty = (Array.isArray(seed) ? [] : seed) as T;
+    try {
+      const { data, error } = await supabase
+        .from("app_data")
+        .select("value")
+        .eq("key", key)
+        .maybeSingle();
+      // A local write happened while fetching — keep the local value.
+      if ((version.get(key) ?? 0) !== startVersion) return cache.get(key) as T;
+      if (error) {
+        // A failed read must never surface mock seed content as if it were live.
+        // Fall back to an empty shape and leave the key unloaded so a remount retries.
+        console.error(`[store] failed to load ${key}:`, error.message);
+        return empty;
+      }
+      const value = (data?.value ?? seed) as T;
+      commit(key, value);
+      return value;
+    } catch (err) {
+      console.error(`[store] failed to load ${key}:`, err);
+      return empty;
+    }
   })();
   inflight.set(key, p);
   try {
@@ -124,16 +118,18 @@ function ensureRealtime() {
 
 function useCloud<T>(key: string, seed: T) {
   ensureRealtime();
-  // Prefer the last known cloud value (snapshot) over mock seeds so deleted
-  // items never flash on screen while the fresh fetch is in flight.
-  const initial = () => (cache.get(key) as T) ?? readSnapshot<T>(key) ?? seed;
+  // Seed data is a fallback for a genuinely empty database row only. While the
+  // fresh row is still loading, callers read `ready` and show a skeleton, so
+  // stale cached or seed content never flashes on screen.
+  const initial = () => (cache.get(key) as T) ?? seed;
   const [state, setState] = useState<T>(initial);
   const [ready, setReady] = useState<boolean>(() => loaded.has(key));
 
   useEffect(() => {
-    const alive = true;
+    let alive = true;
     setState(initial());
     if (!loaded.has(key)) {
+      setReady(false);
       loadKey<T>(key, seed).then((v) => {
         if (!alive) return;
         setState(v);
@@ -143,7 +139,11 @@ function useCloud<T>(key: string, seed: T) {
       setState(cache.get(key) as T);
       setReady(true);
     }
-    return subscribe(key, () => alive && setState((cache.get(key) as T) ?? seed));
+    const unsubscribe = subscribe(key, () => alive && setState((cache.get(key) as T) ?? seed));
+    return () => {
+      alive = false;
+      unsubscribe();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
@@ -351,7 +351,7 @@ export interface Subscriber {
 
 /** Send a public form submission (contact, RSVP, application, subscribe). */
 export async function submitToInbox(
-  kind: "contact" | "event_registration" | "membership_application" | "subscriber",
+  kind: "contact" | "event_registration" | "subscriber",
   data: Record<string, unknown>,
   opts: { eventId?: string; userId?: string } = {},
 ) {

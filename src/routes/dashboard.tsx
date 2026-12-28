@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { useAuth } from "@/components/auth-provider";
 import { MeetingCheckIn } from "@/components/meeting-checkin";
+import { JoiningReceipt } from "@/components/joining-receipt";
 import {
   useEventsStore,
   useTasksStore,
@@ -57,7 +58,9 @@ function DashboardPage() {
 
   const upcoming = useMemo(
     () =>
-      events.filter((e) => e.status === "upcoming").sort((a, b) => a.date.localeCompare(b.date)),
+      events
+        .filter((e) => e.status === "upcoming" && new Date(e.date).getTime() > Date.now())
+        .sort((a, b) => a.date.localeCompare(b.date)),
     [events],
   );
   const upcomingMeetings = useMemo(
@@ -93,12 +96,12 @@ function DashboardPage() {
   const remove = (id: string) => setTasks((prev) => prev.filter((t) => t.id !== id));
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-10 md:py-16 max-w-6xl">
-      <div className="mb-10">
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-10 md:py-16 max-w-6xl">
+      <div className="mb-6 sm:mb-10">
         <Badge variant="secondary" className="mb-2">
           Member workspace
         </Badge>
-        <h1 className="text-3xl md:text-4xl font-bold font-display">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display break-words">
           Welcome back, {user.name.split(" ")[0]}
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
@@ -108,8 +111,10 @@ function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-3">
-        <Card className="p-6 border-border/50 relative overflow-hidden">
+      {user.role === "member" && <JoiningReceipt user={user} className="mb-4 sm:mb-6" />}
+
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
+        <Card className="p-4 sm:p-6 border-border/50 relative overflow-hidden">
           <div className="flex items-center gap-2 mb-4">
             <Target className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Task completion</span>
@@ -145,7 +150,7 @@ function DashboardPage() {
           </div>
         </Card>
 
-        <Card className="p-6 border-border/50">
+        <Card className="p-4 sm:p-6 border-border/50">
           <div className="flex items-center gap-2 mb-4">
             <Calendar className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Upcoming events</span>
@@ -161,7 +166,7 @@ function DashboardPage() {
           </p>
         </Card>
 
-        <Card className="p-6 border-border/50">
+        <Card className="p-4 sm:p-6 border-border/50">
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="h-4 w-4 text-primary" />
             <span className="text-sm font-medium">Assignments from admin</span>
@@ -173,13 +178,12 @@ function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2 mt-6">
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2 mt-4 sm:mt-6">
         <MeetingCheckIn user={user} meetings={upcomingMeetings} />
 
-        <Card className="p-6 border-border/50">
+        <Card className="p-4 sm:p-6 border-border/50 min-w-0">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
-            <Users className="h-4 w-4" />
-            Club meetings
+            <Users className="h-4 w-4" /> Club meetings
           </h3>
           {upcomingMeetings.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
@@ -196,8 +200,8 @@ function DashboardPage() {
                         {new Date(m.date).toLocaleString(undefined, {
                           dateStyle: "medium",
                           timeStyle: "short",
-                        })}{" "}
-                        · {m.location}
+                        })}
+                        {m.location ? ` · ${m.location}` : ""}
                       </div>
                       {m.agenda && (
                         <div className="text-xs text-muted-foreground mt-1 line-clamp-2">
@@ -213,10 +217,9 @@ function DashboardPage() {
           )}
         </Card>
 
-        <Card className="p-6 border-border/50">
+        <Card className="p-4 sm:p-6 border-border/50 min-w-0">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
-            <Calendar className="h-4 w-4" />
-            Upcoming events
+            <Calendar className="h-4 w-4" /> Upcoming events
           </h3>
           {upcoming.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
@@ -243,7 +246,7 @@ function DashboardPage() {
           )}
         </Card>
 
-        <Card className="p-6 border-border/50 md:col-span-2">
+        <Card className="p-4 sm:p-6 border-border/50 md:col-span-2 min-w-0">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
             <Megaphone className="h-4 w-4" />
             Admin-assigned tasks
@@ -281,33 +284,36 @@ function DashboardPage() {
           )}
         </Card>
 
-        <Card className="p-6 border-border/50 md:col-span-2">
+        <Card className="p-4 sm:p-6 border-border/50 md:col-span-2 min-w-0">
           <h3 className="font-semibold mb-4 flex items-center gap-2">
-            <ListTodo className="h-4 w-4" />
-            My personal tasks
+            <ListTodo className="h-4 w-4" /> My personal tasks
           </h3>
-          <form onSubmit={addTask} className="flex gap-2 mb-4">
+          <form onSubmit={addTask} className="flex flex-col sm:flex-row gap-2 mb-4">
             <Input
               placeholder="Add a task..."
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
+              className="min-w-0"
             />
-            <Select
-              value={newPriority}
-              onValueChange={(v) => setNewPriority(v as Task["priority"])}
-            >
-              <SelectTrigger className="w-28">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="low">Low</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="high">High</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button type="submit" size="icon" className="bg-gradient-primary shrink-0">
-              <Plus className="h-4 w-4" />
-            </Button>
+            <div className="flex gap-2">
+              <Select
+                value={newPriority}
+                onValueChange={(v) => setNewPriority(v as Task["priority"])}
+              >
+                <SelectTrigger className="flex-1 sm:w-28 sm:flex-none">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Low</SelectItem>
+                  <SelectItem value="medium">Medium</SelectItem>
+                  <SelectItem value="high">High</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button type="submit" className="bg-gradient-primary shrink-0 flex-1 sm:flex-none">
+                <Plus className="h-4 w-4 mr-1.5" />
+                Add task
+              </Button>
+            </div>
           </form>
           {tasks.length === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
@@ -325,7 +331,9 @@ function DashboardPage() {
                       className={`h-5 w-5 ${t.done ? "text-primary fill-primary/20" : "text-muted-foreground"}`}
                     />
                   </button>
-                  <span className={`flex-1 text-sm ${t.done ? "line-through" : ""}`}>
+                  <span
+                    className={`min-w-0 flex-1 break-words text-sm ${t.done ? "line-through" : ""}`}
+                  >
                     {t.title}
                   </span>
                   <Badge variant="outline" className="text-[10px] capitalize">

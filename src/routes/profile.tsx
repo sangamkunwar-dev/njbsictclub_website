@@ -1,6 +1,23 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { QrCode, Save, X, Download, Share2, Eye, Copy, ArrowLeft, Upload } from "lucide-react";
+import {
+  QrCode,
+  Save,
+  X,
+  Download,
+  Share2,
+  Eye,
+  Copy,
+  ArrowLeft,
+  Upload,
+  Github,
+  Instagram,
+  Linkedin,
+  Twitter,
+  Globe,
+  Mail,
+  Phone,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -10,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/components/auth-provider";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { profileHref, websiteUrl } from "@/lib/profile-links";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
@@ -51,6 +69,7 @@ interface ProfileData {
   bio: string;
   skills: string[];
   github: string;
+  instagram: string;
   linkedin: string;
   twitter: string;
   website: string;
@@ -64,6 +83,7 @@ const EMPTY: ProfileData = {
   bio: "",
   skills: [],
   github: "",
+  instagram: "",
   linkedin: "",
   twitter: "",
   website: "",
@@ -299,9 +319,9 @@ function ProfilePage() {
 
   return (
     <main className="min-h-screen bg-hero">
-      <div className="container mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
-        <div className="mb-8 flex flex-col gap-6 rounded-3xl border border-border/60 bg-card/80 p-5 shadow-card backdrop-blur sm:p-7 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-4">
+      <div className="container mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 md:py-12">
+        <div className="mb-6 sm:mb-8 flex flex-col gap-4 sm:gap-6 rounded-3xl border border-border/60 bg-card/80 p-4 shadow-card backdrop-blur sm:p-7 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
             <div className="size-16 shrink-0 overflow-hidden rounded-2xl bg-primary/10 ring-1 ring-primary/20">
               {profile.avatar || user.avatar ? (
                 <img
@@ -318,21 +338,21 @@ function ProfilePage() {
                 </div>
               )}
             </div>
-            <div>
+            <div className="min-w-0">
               <Badge variant="secondary" className="mb-2">
                 Your profile
               </Badge>
-              <h1 className="text-3xl font-bold font-display tracking-tight md:text-4xl">
+              <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight md:text-4xl break-words">
                 {user.name}
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-xs sm:text-sm text-muted-foreground break-words">
                 {user.email} · <span className="capitalize">{user.role}</span>
                 {user.memberId && ` · `}
                 {user.memberId && <span className="font-mono text-primary">{user.memberId}</span>}
               </p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {(user.role === "member" || user.role === "admin") && (
               <Button asChild variant="outline">
                 <Link to="/dashboard">Dashboard</Link>
@@ -353,8 +373,8 @@ function ProfilePage() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          <Card className="border-border/60 bg-card/90 p-6 shadow-card">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-3">
+          <Card className="border-border/60 bg-card/90 p-4 sm:p-6 shadow-card">
             <Label className="mb-2 block">Profile photo</Label>
             <p className="mb-5 text-sm leading-6 text-muted-foreground">
               Use a clear headshot so other club members can recognize you.
@@ -406,7 +426,7 @@ function ProfilePage() {
             </div>
           </Card>
 
-          <Card className="p-6 border-border/50 md:col-span-2">
+          <Card className="p-4 sm:p-6 border-border/50 md:col-span-2">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <Label htmlFor="profile-phone">Phone number</Label>
@@ -466,34 +486,72 @@ function ProfilePage() {
             />
           </Card>
 
-          <Card className="p-6 border-border/50 md:col-span-2">
-            <Label>Social links</Label>
-            <div className="space-y-3 mt-2">
-              <Input
-                placeholder="GitHub URL"
-                value={profile.github}
-                onChange={(e) => setProfile({ ...profile, github: e.target.value })}
-              />
-              <Input
-                placeholder="LinkedIn URL"
-                value={profile.linkedin}
-                onChange={(e) => setProfile({ ...profile, linkedin: e.target.value })}
-              />
-              <Input
-                placeholder="Twitter URL"
-                value={profile.twitter}
-                onChange={(e) => setProfile({ ...profile, twitter: e.target.value })}
-              />
-              <Input
-                type="url"
-                placeholder="Personal website URL (https://...)"
-                value={profile.website ?? ""}
-                onChange={(e) => setProfile({ ...profile, website: e.target.value })}
-              />
+          <Card className="p-4 sm:p-6 border-border/50 md:col-span-2">
+            <Label className="text-base font-semibold">Social media links</Label>
+            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+              Usernames or full links both work. These appear on your shared profile card.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="profile-github" className="mb-1.5 block text-xs">
+                  GitHub
+                </Label>
+                <Input
+                  id="profile-github"
+                  placeholder="username or github.com/username"
+                  value={profile.github}
+                  onChange={(e) => setProfile({ ...profile, github: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="profile-instagram" className="mb-1.5 block text-xs">
+                  Instagram ID
+                </Label>
+                <Input
+                  id="profile-instagram"
+                  placeholder="@username"
+                  value={profile.instagram ?? ""}
+                  onChange={(e) => setProfile({ ...profile, instagram: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="profile-linkedin" className="mb-1.5 block text-xs">
+                  LinkedIn
+                </Label>
+                <Input
+                  id="profile-linkedin"
+                  placeholder="username or linkedin.com/in/username"
+                  value={profile.linkedin}
+                  onChange={(e) => setProfile({ ...profile, linkedin: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="profile-twitter" className="mb-1.5 block text-xs">
+                  X / Twitter
+                </Label>
+                <Input
+                  id="profile-twitter"
+                  placeholder="@username"
+                  value={profile.twitter}
+                  onChange={(e) => setProfile({ ...profile, twitter: e.target.value })}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor="profile-website" className="mb-1.5 block text-xs">
+                  Website / portfolio
+                </Label>
+                <Input
+                  id="profile-website"
+                  type="url"
+                  placeholder="https://your-site.com"
+                  value={profile.website ?? ""}
+                  onChange={(e) => setProfile({ ...profile, website: e.target.value })}
+                />
+              </div>
             </div>
           </Card>
 
-          <Card className="p-6 border-border/50">
+          <Card className="p-4 sm:p-6 border-border/50">
             <Label className="mb-2 flex items-center gap-1.5">
               <QrCode className="h-4 w-4" /> Member QR
             </Label>
@@ -542,10 +600,10 @@ function ProfilePage() {
           </Card>
         </div>
         {showPreview && (
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-4 sm:p-8">
+          <div className="fixed inset-0 z-50 overflow-y-auto bg-background/95 p-3 sm:p-8">
             <div className="mx-auto max-w-3xl">
-              <div className="mb-6 flex items-center justify-between gap-3">
-                <h2 className="text-2xl font-bold">Profile preview</h2>
+              <div className="mb-4 sm:mb-6 flex items-center justify-between gap-3">
+                <h2 className="text-xl sm:text-2xl font-bold">Profile preview</h2>
                 <Button variant="outline" onClick={() => setShowPreview(false)}>
                   <X className="mr-2 h-4 w-4" />
                   Close
@@ -634,9 +692,18 @@ function SharedProfileCard({
   role: string;
   memberId?: string;
 }) {
+  const socialLinks = [
+    { label: "GitHub", href: profileHref(profile.github, "github"), icon: Github },
+    { label: "Instagram", href: profileHref(profile.instagram, "instagram"), icon: Instagram },
+    { label: "LinkedIn", href: profileHref(profile.linkedin, "linkedin"), icon: Linkedin },
+    { label: "X / Twitter", href: profileHref(profile.twitter, "twitter"), icon: Twitter },
+    { label: "Website", href: websiteUrl(profile.website), icon: Globe },
+  ].filter((item): item is typeof item & { href: string } => Boolean(item.href));
+  const phoneHref = profile.phone ? `tel:${profile.phone.replace(/[\s()-]+/g, "")}` : "";
+
   return (
     <Card className="overflow-hidden border-border/50">
-      <div className="bg-primary/10 p-6 sm:p-8">
+      <div className="bg-primary/10 p-4 sm:p-8">
         <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
           {profile.avatar ? (
             <img
@@ -649,9 +716,9 @@ function SharedProfileCard({
               {name.charAt(0).toUpperCase()}
             </div>
           )}
-          <div>
-            <h1 className="text-3xl font-bold">{name}</h1>
-            <p className="mt-1 text-muted-foreground">{email}</p>
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold break-words">{name}</h1>
+            <p className="mt-1 text-sm sm:text-base text-muted-foreground break-all">{email}</p>
             <p className="mt-2 text-sm capitalize">
               {role}
               {memberId ? ` · ${memberId}` : ""}
@@ -659,7 +726,7 @@ function SharedProfileCard({
           </div>
         </div>
       </div>
-      <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_180px]">
+      <div className="grid gap-5 sm:gap-6 p-4 sm:p-8 md:grid-cols-[1fr_180px]">
         {" "}
         <div className="space-y-6">
           <section>
@@ -679,25 +746,60 @@ function SharedProfileCard({
             </div>
           </section>
           <section>
-            <h2 className="font-semibold">Links</h2>
+            <h2 className="font-semibold">Contact details</h2>
             <div className="mt-2 flex flex-col gap-2 text-sm">
-              {[profile.website, profile.github, profile.linkedin, profile.twitter]
-                .filter(Boolean)
-                .map((link) => (
+              {email && (
+                <a
+                  href={`mailto:${email}`}
+                  className="inline-flex items-center gap-2 break-all text-primary hover:underline"
+                >
+                  <Mail className="h-4 w-4 shrink-0" />
+                  {email}
+                </a>
+              )}
+              {profile.phone && (
+                <a
+                  href={phoneHref}
+                  className="inline-flex items-center gap-2 text-primary hover:underline"
+                >
+                  <Phone className="h-4 w-4 shrink-0" />
+                  {profile.phone}
+                </a>
+              )}
+              {!email && !profile.phone && (
+                <span className="text-muted-foreground">No contact details added yet.</span>
+              )}
+            </div>
+          </section>
+          <section>
+            <h2 className="font-semibold">Social media</h2>
+            {socialLinks.length ? (
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {socialLinks.map(({ label, href, icon: Icon }) => (
                   <a
-                    key={link}
-                    href={link}
+                    key={label}
+                    href={href}
                     target="_blank"
                     rel="noreferrer"
-                    className="break-all text-primary hover:underline"
+                    className="flex items-center gap-2 rounded-lg border border-border/60 p-2 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
                   >
-                    {link}
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-muted-foreground">{label}</span>
+                      <span className="block truncate font-medium">
+                        {href.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      </span>
+                    </span>
                   </a>
                 ))}
-              {![profile.website, profile.github, profile.linkedin, profile.twitter].some(
-                Boolean,
-              ) && <span className="text-muted-foreground">No links added yet.</span>}
-            </div>
+              </div>
+            ) : (
+              <span className="mt-2 block text-sm text-muted-foreground">
+                No social links added yet.
+              </span>
+            )}
           </section>
         </div>
         {profile.qr && (

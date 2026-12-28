@@ -72,27 +72,17 @@ export const createMemberAccount = async ({
   name: string;
   memberId: string;
   email?: string;
-  accessToken?: string;
 }>) => {
   if (!data) throw new Error("Member details are missing. Please complete the form and try again.");
-  const response = await fetch("/api/admin/create-user", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({
-      username: data.username,
-      memberId: data.memberId || data.username,
-      password: data.password,
-      name: data.name,
-      email: data.email?.trim().toLowerCase() || "",
-      accessToken: data.accessToken,
-    }),
+  const memberId = data.memberId.trim().toUpperCase();
+  return callAdmin<{ ok: true; id: string }>({
+    op: "create",
+    username: (data.username || memberId).trim().toLowerCase(),
+    password: data.password,
+    name: data.name?.trim() ?? "",
+    memberId,
+    email: data.email?.trim().toLowerCase() || "",
   });
-  const result = (await response.json().catch(() => null)) as {
-    error?: string;
-    id?: string;
-  } | null;
-  if (!response.ok) throw new Error(result?.error || "Could not create the member account.");
-  return result;
 };
 
 export const updateMemberAccount = async ({
@@ -101,8 +91,10 @@ export const updateMemberAccount = async ({
   if (!data) throw new Error("Member details are missing. Please try again.");
   return callAdmin<{ ok: true }>({
     op: "update",
-    ...data,
-    email: data.email?.trim().toLowerCase() || null,
+    userId: data.userId,
+    name: data.name?.trim() ?? "",
+    memberId: data.memberId.trim().toUpperCase(),
+    email: data.email?.trim().toLowerCase() || "",
   });
 };
 

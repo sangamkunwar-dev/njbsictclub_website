@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useAuth } from "@/components/auth-provider";
+import { EventGridSkeleton } from "@/components/data-skeletons";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -48,7 +49,7 @@ export const Route = createFileRoute("/events")({
 
 function EventsPage() {
   const { user } = useAuth();
-  const [events] = useEventsStore();
+  const [events, , ready] = useEventsStore();
   const myRegistrations = useMyEventRegistrations(user?.id);
   const [email, setEmail] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
@@ -103,36 +104,37 @@ function EventsPage() {
   };
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-12 md:py-16">
-      <div className="text-center mb-10">
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-12 md:py-16">
+      <div className="text-center mb-8 sm:mb-10">
         <Badge variant="secondary" className="mb-3">
           Community
         </Badge>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display">Events</h1>
-        <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto text-balance">
           Hackathons, workshops, meetups, and everything the club hosts.
         </p>
       </div>
 
-      <Card className="max-w-2xl mx-auto mb-16 p-6 border-primary/20 bg-gradient-glow">
-        <div className="flex items-start gap-4">
+      <Card className="max-w-2xl mx-auto mb-10 sm:mb-16 p-4 sm:p-6 border-primary/20 bg-gradient-glow">
+        <div className="flex items-start gap-3 sm:gap-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-primary shadow-elegant">
             <Bell className="h-5 w-5 text-primary-foreground" />
           </div>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <h3 className="font-semibold">Never miss an event</h3>
             <p className="text-sm text-muted-foreground mb-3">
               Get email notifications for upcoming events.
             </p>
-            <form onSubmit={handleSubscribe} className="flex gap-2">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2">
               <Input
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 type="email"
                 required
+                className="min-w-0"
               />
-              <Button type="submit" className="bg-gradient-primary">
+              <Button type="submit" className="bg-gradient-primary w-full sm:w-auto shrink-0">
                 Subscribe
               </Button>
             </form>
@@ -140,66 +142,72 @@ function EventsPage() {
         </div>
       </Card>
 
-      <section className="mb-16">
-        <h2 className="text-2xl font-bold font-display mb-6 flex items-center gap-2">
+      <section className="mb-10 sm:mb-16">
+        <h2 className="text-2xl font-bold font-display mb-5 sm:mb-6 flex items-center gap-2">
           <span className="h-2 w-2 rounded-full bg-success animate-pulse" /> Upcoming Events
         </h2>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {upcoming.map((e) => {
-            const registered = myRegistrations.has(e.id);
-            return (
-              <Card
-                key={e.id}
-                className="overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0 flex flex-col"
-              >
-                <div className="aspect-[16/9] overflow-hidden bg-muted relative">
-                  <img src={e.image} alt={e.title} className="h-full w-full object-cover" />
-                  <Badge className="absolute top-3 left-3 bg-success text-success-foreground">
-                    Upcoming
-                  </Badge>
-                </div>
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex gap-2 mb-2 flex-wrap">
-                    {e.tags.map((t) => (
-                      <Badge key={t} variant="outline" className="text-xs">
-                        {t}
-                      </Badge>
-                    ))}
+        {!ready ? (
+          <EventGridSkeleton count={3} />
+        ) : upcoming.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No upcoming events right now.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {upcoming.map((e) => {
+              const registered = myRegistrations.has(e.id);
+              return (
+                <Card
+                  key={e.id}
+                  className="overflow-hidden border-border/50 hover:border-primary/50 hover:shadow-elegant transition-all p-0 flex flex-col"
+                >
+                  <div className="aspect-[16/9] overflow-hidden bg-muted relative">
+                    <img src={e.image} alt={e.title} className="h-full w-full object-cover" />
+                    <Badge className="absolute top-3 left-3 bg-success text-success-foreground">
+                      Upcoming
+                    </Badge>
                   </div>
-                  <h3 className="font-semibold text-lg">{e.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1 flex-1">{e.description}</p>
-                  <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5" />
-                      {new Date(e.date).toLocaleString(undefined, {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                    <div className="flex gap-2 mb-2 flex-wrap">
+                      {e.tags.map((t) => (
+                        <Badge key={t} variant="outline" className="text-xs">
+                          {t}
+                        </Badge>
+                      ))}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {e.location}
+                    <h3 className="font-semibold text-lg">{e.title}</h3>
+                    <p className="text-sm text-muted-foreground mt-1 flex-1">{e.description}</p>
+                    <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5" />
+                        {new Date(e.date).toLocaleString(undefined, {
+                          dateStyle: "medium",
+                          timeStyle: "short",
+                        })}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5" />
+                        {e.location}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <Users className="h-3.5 w-3.5" />
+                        {e.attendees} registered
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Users className="h-3.5 w-3.5" />
-                      {e.attendees} registered
-                    </div>
+                    {registered ? (
+                      <Button disabled variant="outline" className="mt-4">
+                        Registered ✓
+                      </Button>
+                    ) : (
+                      <Button onClick={() => setOpenId(e.id)} className="bg-gradient-primary mt-4">
+                        <Ticket className="h-4 w-4 mr-2" />
+                        Register / RSVP
+                      </Button>
+                    )}
                   </div>
-                  {registered ? (
-                    <Button disabled variant="outline" className="mt-4">
-                      Registered ✓
-                    </Button>
-                  ) : (
-                    <Button onClick={() => setOpenId(e.id)} className="bg-gradient-primary mt-4">
-                      <Ticket className="h-4 w-4 mr-2" />
-                      Register / RSVP
-                    </Button>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section>
@@ -217,38 +225,44 @@ function EventsPage() {
           </div>
           <p className="text-sm text-muted-foreground">A look back at our community highlights.</p>
         </div>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {past.map((e) => (
-            <Card
-              key={e.id}
-              className="group overflow-hidden border-accent/30 bg-accent/5 p-0 shadow-card transition-all hover:-translate-y-1 hover:border-accent/60 hover:bg-accent/10"
-            >
-              <div className="relative aspect-[16/9] overflow-hidden bg-muted">
-                <img
-                  src={e.image}
-                  alt={e.title}
-                  className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  onError={(event) => {
-                    event.currentTarget.style.display = "none";
-                  }}
-                />
-                <Badge
-                  variant="outline"
-                  className="absolute left-3 top-3 border-accent/50 bg-background/85 text-accent-foreground backdrop-blur"
-                >
-                  Past event
-                </Badge>
-              </div>
-              <div className="border-t border-accent/20 p-4">
-                <h3 className="font-semibold text-foreground">{e.title}</h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {new Date(e.date).toLocaleDateString(undefined, { dateStyle: "medium" })} ·{" "}
-                  {e.attendees} attended
-                </p>
-              </div>
-            </Card>
-          ))}
-        </div>
+        {!ready ? (
+          <EventGridSkeleton count={3} className="sm:grid-cols-2 lg:grid-cols-3" />
+        ) : past.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No past events yet.</p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {past.map((e) => (
+              <Card
+                key={e.id}
+                className="group overflow-hidden border-accent/30 bg-accent/5 p-0 shadow-card transition-all hover:-translate-y-1 hover:border-accent/60 hover:bg-accent/10"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+                  <img
+                    src={e.image}
+                    alt={e.title}
+                    className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
+                  />
+                  <Badge
+                    variant="outline"
+                    className="absolute left-3 top-3 border-accent/50 bg-background/85 text-accent-foreground backdrop-blur"
+                  >
+                    Past event
+                  </Badge>
+                </div>
+                <div className="border-t border-accent/20 p-4">
+                  <h3 className="font-semibold text-foreground">{e.title}</h3>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {new Date(e.date).toLocaleDateString(undefined, { dateStyle: "medium" })} ·{" "}
+                    {e.attendees} attended
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       <RegistrationDialog
@@ -315,16 +329,18 @@ function RegistrationDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name *</Label>
+            <Label htmlFor="rsvp-name">Full name *</Label>
             <Input
+              id="rsvp-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
           </div>
           <div>
-            <Label>Email *</Label>
+            <Label htmlFor="rsvp-email">Email *</Label>
             <Input
+              id="rsvp-email"
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -332,16 +348,18 @@ function RegistrationDialog({
             />
           </div>
           <div>
-            <Label>Phone</Label>
+            <Label htmlFor="rsvp-phone">Phone</Label>
             <Input
+              id="rsvp-phone"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
               placeholder="+880 …"
             />
           </div>
           <div>
-            <Label>Anything we should know?</Label>
+            <Label htmlFor="rsvp-note">Anything we should know?</Label>
             <Textarea
+              id="rsvp-note"
               rows={2}
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
@@ -351,12 +369,13 @@ function RegistrationDialog({
 
           {customFields.map((f) => (
             <div key={f.id}>
-              <Label>
+              <Label htmlFor={`rsvp-field-${f.id}`}>
                 {f.label}
                 {f.required && " *"}
               </Label>
               {f.type === "textarea" ? (
                 <Textarea
+                  id={`rsvp-field-${f.id}`}
                   rows={2}
                   value={extra[f.id] ?? ""}
                   onChange={(e) => setExtra({ ...extra, [f.id]: e.target.value })}
@@ -366,7 +385,7 @@ function RegistrationDialog({
                   value={extra[f.id] ?? ""}
                   onValueChange={(v) => setExtra({ ...extra, [f.id]: v })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id={`rsvp-field-${f.id}`}>
                     <SelectValue placeholder="Choose…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -379,6 +398,7 @@ function RegistrationDialog({
                 </Select>
               ) : (
                 <Input
+                  id={`rsvp-field-${f.id}`}
                   value={extra[f.id] ?? ""}
                   onChange={(e) => setExtra({ ...extra, [f.id]: e.target.value })}
                 />

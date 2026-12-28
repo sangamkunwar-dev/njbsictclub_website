@@ -27,7 +27,6 @@ const PUBLIC_LINKS: NavLink[] = [
   { to: "/team", label: "Team" },
   { to: "/projects", label: "Projects" },
   { to: "/events", label: "Events" },
-  { to: "/join", label: "Join" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -52,13 +51,13 @@ export function Navbar() {
           <Logo />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex items-center gap-0.5 lg:gap-1">
           {links.map((link) => (
             <Link
               key={link.to}
               to={link.to}
               activeOptions={{ exact: link.to === "/" }}
-              className="px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg transition-colors hover:text-foreground hover:bg-surface"
+              className="px-2.5 lg:px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg transition-colors hover:text-foreground hover:bg-surface whitespace-nowrap"
               activeProps={{ className: "text-foreground bg-surface" }}
             >
               {link.label}
@@ -67,8 +66,8 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Desktop & Tablet Buttons */}
-          <InstallButton className="hidden sm:inline-flex" />
+          {/* Desktop Buttons */}
+          <InstallButton className="hidden lg:inline-flex" />
           <NotificationBell />
 
           {user ? (
@@ -146,9 +145,12 @@ export function Navbar() {
 
           {/* Mobile Menu Toggle Button */}
           <button
+            type="button"
             onClick={() => setOpen((o) => !o)}
-            className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border"
-            aria-label="Menu"
+            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -157,7 +159,10 @@ export function Navbar() {
 
       {/* Mobile Menu Dropdown */}
       {open && (
-        <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur">
+        <div
+          id="mobile-menu"
+          className="md:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border/50 bg-background/95 backdrop-blur"
+        >
           <nav className="container mx-auto px-4 py-3 flex flex-col gap-1">
             {links.map((link) => (
               <Link

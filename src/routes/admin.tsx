@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   FolderKanban,
   Calendar,
@@ -13,7 +13,6 @@ import {
   CalendarClock,
   Ticket,
   Handshake,
-  ClipboardList,
   KeyRound,
   FileText,
   Receipt,
@@ -64,8 +63,10 @@ import {
   type AdminRecord,
 } from "@/lib/store";
 import { MemberAccountsPanel } from "@/components/member-accounts-panel";
+import { YearlyBillsSheet } from "@/components/yearly-bills-sheet";
 import { toast } from "sonner";
 import { imageUploadHelp, uploadImage, uploadRecordAttachment } from "@/lib/image-upload";
+import { socialProfileUrl, websiteUrl, type SocialNetwork } from "@/lib/profile-links";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -121,7 +122,6 @@ function AdminPage() {
   const [adminRecords, setAdminRecords] = useAdminRecordsStore();
   const inbox = useSubmissions("contact");
   const regs = useSubmissions("event_registration");
-  const apps = useSubmissions("membership_application");
   const subs = useSubmissions("subscriber");
 
   useEffect(() => {
@@ -140,7 +140,7 @@ function AdminPage() {
           defaultValue="projects"
           className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-5"
         >
-          <TabsList className="flex h-auto w-full shrink-0 flex-row justify-start gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1 lg:h-auto lg:w-64 lg:flex-col lg:items-stretch lg:overflow-y-auto lg:overflow-x-hidden lg:bg-transparent lg:p-0 [&>button]:justify-start [&>button]:rounded-lg [&>button]:px-3 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-medium [&>button]:transition-colors [&>button][data-state=active]:bg-primary/10 [&>button][data-state=active]:text-primary [&>button][data-state=active]:shadow-none">
+          <TabsList className="flex h-auto w-full shrink-0 flex-row justify-start gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1 admin-scrollbar lg:h-auto lg:w-64 lg:flex-col lg:items-stretch lg:overflow-y-auto lg:overflow-x-hidden lg:bg-transparent lg:p-0 [&>button]:shrink-0 [&>button]:justify-start [&>button]:whitespace-nowrap [&>button]:rounded-lg [&>button]:px-3 [&>button]:py-2.5 [&>button]:text-sm [&>button]:font-medium [&>button]:transition-colors [&>button][data-state=active]:bg-primary/10 [&>button][data-state=active]:text-primary [&>button][data-state=active]:shadow-none">
             <TabsTrigger value="projects">
               <FolderKanban className="h-4 w-4 mr-1.5" />
               Projects
@@ -178,13 +178,6 @@ function AdminPage() {
               RSVPs{" "}
               {regs.rows.length > 0 && (
                 <Badge className="ml-1.5 h-4 min-w-4 px-1 text-[10px]">{regs.rows.length}</Badge>
-              )}
-            </TabsTrigger>
-            <TabsTrigger value="applications">
-              <ClipboardList className="h-4 w-4 mr-1.5" />
-              Applications{" "}
-              {apps.rows.length > 0 && (
-                <Badge className="ml-1.5 h-4 min-w-4 px-1 text-[10px]">{apps.rows.length}</Badge>
               )}
             </TabsTrigger>
             <TabsTrigger value="subscribers">
@@ -291,6 +284,7 @@ function AdminPage() {
                     }
                   />
                 </div>
+                <YearlyBillsSheet records={adminRecords} />
                 {adminRecords.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border px-6 py-12 text-center">
                     <FileText className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
@@ -477,7 +471,7 @@ function AdminPage() {
                   />
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full min-w-[640px] text-sm">
                     <thead className="text-xs text-muted-foreground uppercase border-b border-border">
                       <tr>
                         <th className="text-left py-2">Name</th>
@@ -775,7 +769,7 @@ function AdminPage() {
                   </p>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="w-full min-w-[720px] text-sm">
                       <thead className="text-xs text-muted-foreground uppercase border-b border-border">
                         <tr>
                           <th className="text-left py-2">Event</th>
@@ -822,66 +816,6 @@ function AdminPage() {
                         })}
                       </tbody>
                     </table>
-                  </div>
-                )}
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="applications" className="mt-6">
-              <Card className="p-4 sm:p-6 border-border/50">
-                <h2 className="font-semibold mb-4">Membership applications ({apps.rows.length})</h2>
-                {apps.rows.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-8">
-                    No applications yet.
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {apps.rows.map((a) => {
-                      const d = a.data as Record<string, string>;
-                      return (
-                        <div key={a.id} className="p-4 rounded-lg border border-border/50">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <div className="font-medium">
-                                {d.name}{" "}
-                                <span className="text-xs text-muted-foreground font-normal">
-                                  · {d.email}
-                                </span>
-                              </div>
-                              <div className="text-xs text-muted-foreground mt-0.5">
-                                {d.department} · {d.year} · {formatAdminDate(a.created_at)}
-                              </div>
-                              {d.skills && (
-                                <div className="text-xs text-muted-foreground mt-1">
-                                  <span className="font-medium text-foreground">Skills:</span>{" "}
-                                  {d.skills}
-                                </div>
-                              )}
-                              <p className="text-sm mt-2 whitespace-pre-wrap">{d.reason}</p>
-                            </div>
-                            <div className="flex gap-1 shrink-0">
-                              <Button size="sm" variant="outline" asChild>
-                                <a href={`mailto:${d.email}`}>
-                                  <Mail className="h-4 w-4 mr-1.5" />
-                                  Reply
-                                </a>
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                onClick={() => {
-                                  if (confirm(`Delete application from ${d.name}?`)) {
-                                    void apps.remove(a.id).then(() => toast.success("Removed"));
-                                  }
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
                 )}
               </Card>
@@ -1055,9 +989,9 @@ function AdminRecordDialog({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label>Record type</Label>
+              <Label htmlFor="record-type">Record type</Label>
               <Select value={type} onValueChange={(value) => setType(value as AdminRecord["type"])}>
-                <SelectTrigger>
+                <SelectTrigger id="record-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1091,12 +1025,12 @@ function AdminRecordDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Status</Label>
+              <Label htmlFor="record-status">Status</Label>
               <Select
                 value={status}
                 onValueChange={(value) => setStatus(value as NonNullable<AdminRecord["status"]>)}
               >
-                <SelectTrigger disabled={type !== "bill"}>
+                <SelectTrigger id="record-status" disabled={type !== "bill"}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1177,6 +1111,7 @@ function ImagePicker({
   owner: string;
 }) {
   const [uploading, setUploading] = useState(false);
+  const urlId = useId();
   const handleFile = async (file: File) => {
     setUploading(true);
     try {
@@ -1190,7 +1125,7 @@ function ImagePicker({
   };
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
+      <Label htmlFor={urlId}>{label}</Label>
       <div className="flex items-center gap-3">
         <div className="size-16 shrink-0 overflow-hidden rounded-lg border bg-muted">
           {value ? (
@@ -1220,6 +1155,7 @@ function ImagePicker({
         </label>
       </div>
       <Input
+        id={urlId}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Or paste an image URL"
@@ -1275,15 +1211,17 @@ function ProjectDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="project-title">Title</Label>
             <Input
+              id="project-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="project-description">Description</Label>
             <Textarea
+              id="project-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1297,12 +1235,12 @@ function ProjectDialog({
             owner={form.id}
           />
           <div>
-            <Label>Category</Label>
+            <Label htmlFor="project-category">Category</Label>
             <Select
               value={form.category}
               onValueChange={(v) => setForm({ ...form, category: v as Project["category"] })}
             >
-              <SelectTrigger>
+              <SelectTrigger id="project-category">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1398,15 +1336,17 @@ function EventDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="event-title">Title</Label>
             <Input
+              id="event-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="event-description">Description</Label>
             <Textarea
+              id="event-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1414,16 +1354,18 @@ function EventDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Date & time</Label>
+              <Label htmlFor="event-date">Date &amp; time</Label>
               <Input
+                id="event-date"
                 type="datetime-local"
                 value={dateForInput}
                 onChange={(e) => setForm({ ...form, date: dateTimeLocalToIso(e.target.value) })}
               />
             </div>
             <div>
-              <Label>Location</Label>
+              <Label htmlFor="event-location">Location</Label>
               <Input
+                id="event-location"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
               />
@@ -1438,12 +1380,12 @@ function EventDialog({
           />
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="event-status">Status</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm({ ...form, status: v as Event["status"] })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="event-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1453,8 +1395,9 @@ function EventDialog({
               </Select>
             </div>
             <div>
-              <Label>Attendees</Label>
+              <Label htmlFor="event-attendees">Attendees</Label>
               <Input
+                id="event-attendees"
                 type="number"
                 value={form.attendees}
                 onChange={(e) => setForm({ ...form, attendees: Number(e.target.value) || 0 })}
@@ -1471,7 +1414,7 @@ function EventDialog({
 
           <div className="border-t border-border pt-3">
             <div className="flex items-center justify-between mb-2">
-              <Label>RSVP form — extra questions</Label>
+              <p className="text-sm font-medium leading-none">RSVP form — extra questions</p>
               <Button type="button" size="sm" variant="outline" onClick={addField}>
                 <Plus className="h-3.5 w-3.5 mr-1" />
                 Add field
@@ -1488,6 +1431,7 @@ function EventDialog({
                 <div key={f.id} className="rounded-lg border border-border/50 p-3 space-y-2">
                   <div className="flex gap-2">
                     <Input
+                      aria-label="Question label"
                       placeholder="Question label"
                       value={f.label}
                       onChange={(e) => updateField(f.id, { label: e.target.value })}
@@ -1496,7 +1440,7 @@ function EventDialog({
                       value={f.type}
                       onValueChange={(v) => updateField(f.id, { type: v as CustomField["type"] })}
                     >
-                      <SelectTrigger className="w-32">
+                      <SelectTrigger aria-label="Answer type" className="w-32">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1509,6 +1453,7 @@ function EventDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
+                      aria-label="Remove question"
                       className="text-destructive"
                       onClick={() => removeField(f.id)}
                     >
@@ -1517,6 +1462,7 @@ function EventDialog({
                   </div>
                   {f.type === "select" && (
                     <Input
+                      aria-label="Options, comma-separated"
                       placeholder="Options, comma-separated (Yes, No, Maybe)"
                       value={(f.options ?? []).join(", ")}
                       onChange={(e) =>
@@ -1582,13 +1528,42 @@ function MemberDialog({
   );
   const [skillInput, setSkillInput] = useState("");
 
+  const setSocial = (key: keyof TeamMember["socials"], value: string) =>
+    setForm({ ...form, socials: { ...form.socials, [key]: value } });
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) {
       toast.error("Name required");
       return;
     }
-    onSave(form);
+
+    const linkFields: { key: SocialNetwork; label: string }[] = [
+      { key: "github", label: "GitHub username or link" },
+      { key: "instagram", label: "Instagram ID or link" },
+      { key: "linkedin", label: "LinkedIn username or link" },
+      { key: "twitter", label: "X / Twitter username or link" },
+    ];
+    const socials: TeamMember["socials"] = { ...form.socials };
+    for (const { key, label } of linkFields) {
+      const raw = socials[key]?.trim();
+      const normalized = socialProfileUrl(raw, key);
+      if (raw && !normalized) {
+        toast.error(`Enter a valid ${label}`);
+        return;
+      }
+      socials[key] = normalized;
+    }
+
+    const rawWebsite = form.website?.trim();
+    const website = websiteUrl(rawWebsite);
+    if (rawWebsite && !website) {
+      toast.error("Enter a valid browser link (website)");
+      return;
+    }
+    socials.email = socials.email?.trim() ?? "";
+
+    onSave({ ...form, website, socials });
     setOpen(false);
   };
 
@@ -1602,15 +1577,17 @@ function MemberDialog({
         <form onSubmit={submit} className="space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Name</Label>
+              <Label htmlFor="member-name">Name</Label>
               <Input
+                id="member-name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
             </div>
             <div>
-              <Label>Member ID</Label>
+              <Label htmlFor="member-id">Member ID</Label>
               <Input
+                id="member-id"
                 value={form.memberId}
                 onChange={(e) => setForm({ ...form, memberId: e.target.value })}
                 className="font-mono"
@@ -1619,15 +1596,17 @@ function MemberDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Position</Label>
+              <Label htmlFor="member-position">Position</Label>
               <Input
+                id="member-position"
                 value={form.position}
                 onChange={(e) => setForm({ ...form, position: e.target.value })}
               />
             </div>
             <div>
-              <Label>Department</Label>
+              <Label htmlFor="member-department">Department</Label>
               <Input
+                id="member-department"
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
               />
@@ -1642,8 +1621,9 @@ function MemberDialog({
               owner={form.id}
             />
             <div>
-              <Label>Order</Label>
+              <Label htmlFor="member-order">Order</Label>
               <Input
+                id="member-order"
                 type="number"
                 value={form.order}
                 onChange={(e) => setForm({ ...form, order: Number(e.target.value) || 99 })}
@@ -1651,12 +1631,78 @@ function MemberDialog({
             </div>
           </div>
           <div>
-            <Label>Bio</Label>
+            <Label htmlFor="member-bio">Bio</Label>
             <Textarea
+              id="member-bio"
               rows={2}
               value={form.bio}
               onChange={(e) => setForm({ ...form, bio: e.target.value })}
             />
+          </div>
+          <div className="space-y-2 rounded-lg border border-border/60 p-3">
+            <div>
+              <p className="text-sm font-medium">Links & socials</p>
+              <p className="text-xs text-muted-foreground">
+                Shown as icons on the team page. Handles and full links both work.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="member-github">GitHub</Label>
+                <Input
+                  id="member-github"
+                  placeholder="username or github.com/username"
+                  value={form.socials.github ?? ""}
+                  onChange={(e) => setSocial("github", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-instagram">Instagram ID</Label>
+                <Input
+                  id="member-instagram"
+                  placeholder="@username"
+                  value={form.socials.instagram ?? ""}
+                  onChange={(e) => setSocial("instagram", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-linkedin">LinkedIn</Label>
+                <Input
+                  id="member-linkedin"
+                  placeholder="username or linkedin.com/in/username"
+                  value={form.socials.linkedin ?? ""}
+                  onChange={(e) => setSocial("linkedin", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-twitter">X / Twitter</Label>
+                <Input
+                  id="member-twitter"
+                  placeholder="@username"
+                  value={form.socials.twitter ?? ""}
+                  onChange={(e) => setSocial("twitter", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-email">Email</Label>
+                <Input
+                  id="member-email"
+                  type="email"
+                  placeholder="name@example.com"
+                  value={form.socials.email ?? ""}
+                  onChange={(e) => setSocial("email", e.target.value)}
+                />
+              </div>
+              <div>
+                <Label htmlFor="member-website">Website / browser</Label>
+                <Input
+                  id="member-website"
+                  placeholder="https://portfolio.example.com"
+                  value={form.website ?? ""}
+                  onChange={(e) => setForm({ ...form, website: e.target.value })}
+                />
+              </div>
+            </div>
           </div>
           <TagInput
             label="Skills"
@@ -1718,24 +1764,27 @@ function MeetingDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="meeting-title">Title</Label>
             <Input
+              id="meeting-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Date & time</Label>
+              <Label htmlFor="meeting-date">Date &amp; time</Label>
               <Input
+                id="meeting-date"
                 type="datetime-local"
                 value={dateForInput}
                 onChange={(e) => setForm({ ...form, date: dateTimeLocalToIso(e.target.value) })}
               />
             </div>
             <div>
-              <Label>Location</Label>
+              <Label htmlFor="meeting-location">Location</Label>
               <Input
+                id="meeting-location"
                 value={form.location}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
                 placeholder="Room 204 / Zoom"
@@ -1743,16 +1792,18 @@ function MeetingDialog({
             </div>
           </div>
           <div>
-            <Label>Agenda</Label>
+            <Label htmlFor="meeting-agenda">Agenda</Label>
             <Textarea
+              id="meeting-agenda"
               rows={3}
               value={form.agenda}
               onChange={(e) => setForm({ ...form, agenda: e.target.value })}
             />
           </div>
           <div>
-            <Label>Access window (minutes after QR scan)</Label>
+            <Label htmlFor="meeting-access-minutes">Access window (minutes after QR scan)</Label>
             <Input
+              id="meeting-access-minutes"
               type="number"
               min={5}
               max={1440}
@@ -1823,15 +1874,17 @@ function TaskDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Title</Label>
+            <Label htmlFor="task-title">Title</Label>
             <Input
+              id="task-title"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
             />
           </div>
           <div>
-            <Label>Description</Label>
+            <Label htmlFor="task-description">Description</Label>
             <Textarea
+              id="task-description"
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1839,14 +1892,14 @@ function TaskDialog({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <Label>Priority</Label>
+              <Label htmlFor="task-priority">Priority</Label>
               <Select
                 value={form.priority}
                 onValueChange={(v) =>
                   setForm({ ...form, priority: v as BroadcastTask["priority"] })
                 }
               >
-                <SelectTrigger>
+                <SelectTrigger id="task-priority">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1857,8 +1910,9 @@ function TaskDialog({
               </Select>
             </div>
             <div>
-              <Label>Due date</Label>
+              <Label htmlFor="task-due-date">Due date</Label>
               <Input
+                id="task-due-date"
                 type="date"
                 value={dueForInput}
                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
@@ -1910,11 +1964,15 @@ function PartnerDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Label htmlFor="partner-name">Name</Label>
+            <Input
+              id="partner-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
           </div>
           <div>
-            <Label>Logo</Label>
+            <Label htmlFor="partner-logo">Logo</Label>
             {form.logo && (
               <div className="mt-1 mb-2 flex items-center gap-2">
                 <img
@@ -1933,6 +1991,7 @@ function PartnerDialog({
               </div>
             )}
             <Input
+              id="partner-logo"
               type="file"
               accept="image/*"
               onChange={(e) => {
@@ -1949,8 +2008,9 @@ function PartnerDialog({
             />
           </div>
           <div>
-            <Label>Short description</Label>
+            <Label htmlFor="partner-description">Short description</Label>
             <Textarea
+              id="partner-description"
               rows={2}
               value={form.description ?? ""}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
@@ -1981,6 +2041,7 @@ function TagInput({
   input: string;
   setInput: (v: string) => void;
 }) {
+  const inputId = useId();
   const add = () => {
     const v = input.trim();
     if (!v) return;
@@ -1989,7 +2050,7 @@ function TagInput({
   };
   return (
     <div>
-      <Label>{label}</Label>
+      <Label htmlFor={inputId}>{label}</Label>
       <div className="flex flex-wrap gap-1.5 mb-2 mt-1.5">
         {value.map((t) => (
           <Badge
@@ -1998,7 +2059,11 @@ function TagInput({
             className="gap-1 bg-primary/10 text-primary border-primary/20"
           >
             {t}
-            <button type="button" onClick={() => setValue(value.filter((x) => x !== t))}>
+            <button
+              type="button"
+              aria-label={`Remove ${t}`}
+              onClick={() => setValue(value.filter((x) => x !== t))}
+            >
               ×
             </button>
           </Badge>
@@ -2006,10 +2071,11 @@ function TagInput({
       </div>
       <div className="flex gap-2">
         <Input
+          id={inputId}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
               e.preventDefault();
               add();
             }

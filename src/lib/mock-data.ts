@@ -12,7 +12,13 @@ export interface TeamMember {
   memberId: string;
   orgUrl?: string;
   website?: string;
-  socials: { github?: string; linkedin?: string; twitter?: string; email?: string };
+  socials: {
+    github?: string;
+    instagram?: string;
+    linkedin?: string;
+    twitter?: string;
+    email?: string;
+  };
 }
 
 export interface Project {

@@ -58,34 +58,37 @@ function ContactPage() {
   };
 
   return (
-    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-12 md:py-16">
-      <div className="text-center mb-12">
+    <div className="container mx-auto px-3 sm:px-4 md:px-6 py-8 sm:py-12 md:py-16">
+      <div className="text-center mb-8 sm:mb-12">
         <Badge variant="secondary" className="mb-3">
           Get in touch
         </Badge>
         <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display">Contact us</h1>
-        <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
+        <p className="mt-3 text-sm sm:text-base text-muted-foreground max-w-xl mx-auto text-balance">
           Questions, sponsorship, or collaboration — we'd love to hear from you.
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-5 max-w-5xl mx-auto">
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-5 max-w-5xl mx-auto">
         <div className="lg:col-span-2 space-y-4">
-          <Card className="p-5 border-border/50">
+          <Card className="p-4 sm:p-5 border-border/50">
             <Mail className="h-5 w-5 text-primary mb-2" />
             <div className="text-xs text-muted-foreground">Email</div>
-            <a href="mailto:njbsictclub@gmail.com" className="font-medium hover:text-primary">
+            <a
+              href="mailto:njbsictclub@gmail.com"
+              className="text-sm sm:text-base font-medium hover:text-primary break-all"
+            >
               njbsictclub@gmail.com
             </a>
           </Card>
-          <Card className="p-5 border-border/50">
+          <Card className="p-4 sm:p-5 border-border/50">
             <MapPin className="h-5 w-5 text-primary mb-2" />
             <div className="text-xs text-muted-foreground">Location</div>
             <div className="font-medium">
               Nawa Jyoti English Boarding School, Tilottama-8, Nepal
             </div>
           </Card>
-          <Card className="p-5 border-border/50">
+          <Card className="p-4 sm:p-5 border-border/50">
             <div className="text-xs text-muted-foreground mb-2">Follow us</div>
             <div className="flex gap-2">
               {SOCIAL_LINKS.map(({ label, href, Icon }) => (
@@ -104,7 +107,7 @@ function ContactPage() {
           </Card>
         </div>
 
-        <Card className="lg:col-span-3 p-6 border-border/50">
+        <Card className="lg:col-span-3 p-4 sm:p-6 border-border/50">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="text-sm font-medium mb-1.5 block">Name</label>

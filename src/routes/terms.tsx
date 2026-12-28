@@ -9,9 +9,9 @@ export const Route = createFileRoute("/terms")({
     ],
   }),
   component: () => (
-    <div className="container mx-auto px-4 md:px-6 py-16 max-w-3xl">
-      <h1 className="text-4xl font-bold font-display mb-8">Terms of Service</h1>
-      <Card className="p-8 border-border/50 space-y-4 text-sm text-muted-foreground leading-relaxed">
+    <div className="container mx-auto px-4 md:px-6 py-10 sm:py-16 max-w-3xl">
+      <h1 className="text-3xl sm:text-4xl font-bold font-display mb-6 sm:mb-8">Terms of Service</h1>
+      <Card className="p-5 sm:p-8 border-border/50 space-y-4 text-sm text-muted-foreground leading-relaxed">
         <p>
           <strong className="text-foreground">Last updated:</strong> July 2026
         </p>

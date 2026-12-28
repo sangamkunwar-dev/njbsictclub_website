@@ -148,6 +148,23 @@
   background: var(--gradient-hero);
 }
 
+@utility bg-grid-subtle {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, black, transparent 75%);
+}
+
 @utility bg-gradient-primary {
   background: var(--gradient-primary);
 }
@@ -194,4 +211,32 @@
 }
 @utility animate-pulse-glow {
   animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #joining-receipt,
+  #joining-receipt * {
+    visibility: visible;
+  }
+
+  #joining-receipt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  #joining-receipt .receipt-no-print {
+    display: none !important;
+  }
 }

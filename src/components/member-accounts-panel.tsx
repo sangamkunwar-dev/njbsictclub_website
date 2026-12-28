@@ -16,12 +16,18 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import {
+  createMemberAccount,
   listMemberAccounts,
   deleteMemberAccount,
   setMemberPassword,
   updateMemberAccount,
 } from "@/lib/member-accounts.functions";
-import { MEMBER_EMAIL_DOMAIN, randomMemberId, type MemberAccount } from "@/lib/member-accounts";
+import { randomMemberId, type MemberAccount } from "@/lib/member-accounts";
+import {
+  fetchMemberLoginEmails,
+  removeMemberLoginEmail,
+  saveMemberLoginEmail,
+} from "@/lib/member-login-emails";
 import { useSubmissions } from "@/lib/store";
 
 function errMsg(e: unknown) {
@@ -50,12 +56,21 @@ export function MemberAccountsPanel() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const data = await list({ data: { accessToken: await authToken() } });
+      const [data, emails] = await Promise.all([
+        list({ data: { accessToken: await authToken() } }),
+        fetchMemberLoginEmails(),
+      ]);
+      const emailByUsername = new Map(emails.map((entry) => [entry.username, entry.email]));
+      const withEmails = (accounts: MemberAccount[]) =>
+        accounts.map((account) => ({
+          ...account,
+          email: account.email || emailByUsername.get(account.username.toLowerCase()) || "",
+        }));
       // ✅ FIX: Ensure the response is actually an array before setting state
       if (Array.isArray(data)) {
-        setRows(data);
+        setRows(withEmails(data));
       } else if (data && typeof data === "object" && "data" in data && Array.isArray(data.data)) {
-        setRows(data.data as MemberAccount[]);
+        setRows(withEmails(data.data as MemberAccount[]));
       } else {
         setRows([]);
       }
@@ -83,7 +98,7 @@ export function MemberAccountsPanel() {
       const text = String(value ?? "");
       return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
-    const headers = ["Username", "Email", "Full name", "Member ID"];
+    const headers = ["Username", "Email", "Full name", "Member ID", "Created"];
     const csv = [
       headers,
       ...safeRows.map((account) => [
@@ -91,6 +106,7 @@ export function MemberAccountsPanel() {
         account.email ?? "",
         account.name,
         account.memberId,
+        account.createdAt,
       ]),
     ]
       .map((row) => row.map(escapeCsv).join(","))
@@ -108,18 +124,19 @@ export function MemberAccountsPanel() {
   return (
     <div className="space-y-6">
       <Card className="p-4 sm:p-6 border-border/50">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 mb-4 sm:flex sm:flex-wrap sm:justify-between">
+        <div className="flex flex-col gap-3 mb-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h2 className="font-semibold flex items-center gap-2">
               <KeyRound className="h-4 w-4 shrink-0" />
               Member logins ({safeRows.length})
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
-              Create a username + password for each member. They sign in on the Sign in tab with
-              just that username.
+              Create a username + password for each member, and add their email if you have it. They
+              sign in on the Sign in tab with their Member ID, username, or that email — and their
+              dashboard shows a joining receipt.
             </p>
           </div>
-          <div className="flex gap-2 shrink-0">
+          <div className="flex flex-wrap gap-2 sm:shrink-0">
             <Button
               size="sm"
               variant="outline"
@@ -134,28 +151,13 @@ export function MemberAccountsPanel() {
             </Button>
             <AccountDialog
               onSave={async (v) => {
-                const response = await fetch("/api/admin/create-user", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ ...v, accessToken: await authToken() }),
-                });
-                if (!response.ok) {
-                  const text = await response.text();
-                  let message = text || "Could not create the member account.";
-                  try {
-                    const result = JSON.parse(text) as { error?: string };
-                    message = result.error ?? message;
-                  } catch {
-                    // The server may return an empty or non-JSON error response.
-                  }
-                  throw new Error(message);
-                }
-
-                const result = (await response.json()) as { success?: boolean; error?: string };
-                if (!result.success) {
-                  throw new Error(result.error ?? "Could not create the member account.");
-                }
-                toast.success(`Login created for ${v.username}`);
+                await createMemberAccount({ data: v });
+                await saveMemberLoginEmail(v.username, v.email);
+                toast.success(
+                  v.email
+                    ? `Login created for ${v.username} — they can sign in with their username or ${v.email}`
+                    : `Login created for ${v.username}`,
+                );
                 await refresh();
               }}
               trigger={
@@ -177,10 +179,10 @@ export function MemberAccountsPanel() {
             {safeRows.map((a) => (
               <div
                 key={a.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/50 p-3"
+                className="flex flex-col gap-2 rounded-lg border border-border/50 p-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="min-w-0 w-full">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="font-medium truncate">{a.name || a.username}</span>
                     <Badge variant="outline" className="font-mono text-[10px] shrink-0">
                       {a.memberId || "no ID"}
@@ -188,9 +190,14 @@ export function MemberAccountsPanel() {
                   </div>
                   <div className="text-xs text-muted-foreground truncate">
                     username: <span className="font-mono">{a.username}</span>
+                    {a.email ? (
+                      <>
+                        {" · "}email: <span className="font-mono">{a.email}</span>
+                      </>
+                    ) : null}
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex w-full items-center justify-end gap-0.5 sm:w-auto sm:shrink-0">
                   <Button
                     size="sm"
                     variant="ghost"
@@ -206,8 +213,9 @@ export function MemberAccountsPanel() {
                     account={a}
                     onSave={async (v) => {
                       await update({
-                        data: { userId: a.id, ...v, accessToken: await authToken() },
+                        data: { userId: a.id, ...v },
                       });
+                      await saveMemberLoginEmail(a.username, v.email);
                       toast.success("Member updated");
                       await refresh();
                     }}
@@ -229,6 +237,7 @@ export function MemberAccountsPanel() {
                       if (!confirm(`Delete login "${a.username}"?`)) return;
                       void authToken()
                         .then((accessToken) => remove({ data: { userId: a.id, accessToken } }))
+                        .then(() => removeMemberLoginEmail(a.username))
                         .then(() => {
                           toast.success("Login deleted");
                           return refresh();
@@ -283,10 +292,10 @@ function ResetRequestsCard({
             return (
               <div
                 key={r.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/50 p-3"
+                className="flex flex-col gap-2 rounded-lg border border-border/50 p-3 sm:grid sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
               >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="min-w-0 w-full">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
                     <span className="font-medium truncate">{d.name || d.username}</span>
                     <Badge variant="outline" className="font-mono text-[10px] shrink-0">
                       {d.memberId || "no ID"}
@@ -300,7 +309,7 @@ function ResetRequestsCard({
                     <p className="text-xs text-muted-foreground mt-1 break-words">{d.note}</p>
                   )}
                 </div>
-                <div className="flex items-center gap-0.5 shrink-0">
+                <div className="flex w-full items-center justify-end gap-0.5 sm:w-auto sm:shrink-0">
                   <ResetPasswordDialog
                     username={d.username ?? ""}
                     onSave={async (password) => {
@@ -349,14 +358,19 @@ function AccountDialog({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.memberId.trim() || form.password.length < 6 || !form.email.trim()) {
-      toast.error("Email, Member ID, and a 6+ character password are required");
+    if (!form.memberId.trim() || form.password.length < 6) {
+      toast.error("Member ID and a 6+ character password are required");
       return;
     }
     setBusy(true);
     try {
       const memberId = form.memberId.trim().toUpperCase();
-      await onSave({ ...form, username: memberId.toLowerCase(), memberId });
+      await onSave({
+        ...form,
+        username: memberId.toLowerCase(),
+        memberId,
+        email: form.email.trim(),
+      });
       setOpen(false);
       const nextId = randomMemberId();
       setForm({ username: nextId, password: "", name: "", memberId: nextId, email: "" });
@@ -384,30 +398,18 @@ function AccountDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name</Label>
+            <Label htmlFor="member-login-name">Full name</Label>
             <Input
+              id="member-login-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Aayush Sharma"
             />
           </div>
           <div>
-            <Label htmlFor="member-email">Member email</Label>
+            <Label htmlFor="member-login-id">Member ID (used as username)</Label>
             <Input
-              id="member-email"
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="member@example.com"
-              required
-            />
-            <p className="text-[11px] text-muted-foreground mt-1">
-              This email lets the member use Google sign-in for the member dashboard.
-            </p>
-          </div>
-          <div>
-            <Label>Member ID (used as username)</Label>
-            <Input
+              id="member-login-id"
               value={form.memberId}
               onChange={(e) =>
                 setForm({ ...form, memberId: e.target.value, username: e.target.value })
@@ -416,13 +418,28 @@ function AccountDialog({
               className="font-mono"
             />
             <p className="text-[11px] text-muted-foreground mt-1">
-              The member signs in with this exact ID. Internally it becomes{" "}
-              <span className="font-mono">member-id@{MEMBER_EMAIL_DOMAIN}</span>.
+              The member signs in with this ID and the password set here. Their dashboard then shows
+              a joining receipt.
             </p>
           </div>
           <div>
-            <Label>Password</Label>
+            <Label htmlFor="member-login-email">Member email (optional)</Label>
             <Input
+              id="member-login-email"
+              type="email"
+              autoComplete="off"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="member@example.com"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              If added, the member can sign in with this email or with their member ID / username.
+            </p>
+          </div>
+          <div>
+            <Label htmlFor="member-login-password">Password</Label>
+            <Input
+              id="member-login-password"
               type="password"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
@@ -495,26 +512,18 @@ function EditAccountDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>Full name</Label>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          </div>
-          <div>
-            <Label htmlFor={`edit-member-email-${account.id}`}>Member email</Label>
+            <Label htmlFor="edit-account-name">Full name</Label>
             <Input
-              id={`edit-member-email-${account.id}`}
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="member@example.com"
+              id="edit-account-name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
             />
-            <p className="text-[11px] text-muted-foreground mt-1">
-              This email is used for Google sign-in and member notifications.
-            </p>
           </div>
           <div>
-            <Label>Member ID</Label>
+            <Label htmlFor="edit-account-id">Member ID</Label>
             <div className="flex gap-2">
               <Input
+                id="edit-account-id"
                 value={form.memberId}
                 onChange={(e) => setForm({ ...form, memberId: e.target.value })}
                 className="font-mono"
@@ -529,6 +538,24 @@ function EditAccountDialog({
                 <RefreshCw className="h-4 w-4" />
               </Button>
             </div>
+            <p className="text-[11px] text-muted-foreground mt-1">
+              The sign-in username stays <span className="font-mono">{account.username}</span>.
+            </p>
+          </div>
+          <div>
+            <Label htmlFor={`edit-account-email-${account.id}`}>Member email (optional)</Label>
+            <Input
+              id={`edit-account-email-${account.id}`}
+              type="email"
+              autoComplete="off"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              placeholder="member@example.com"
+            />
+            <p className="text-[11px] text-muted-foreground mt-1">
+              Lets the member sign in with their email as well as their member ID. Clear it to
+              remove email sign-in.
+            </p>
           </div>
           <DialogFooter>
             <Button type="submit" disabled={busy} className="bg-gradient-primary">
@@ -582,8 +609,9 @@ function ResetPasswordDialog({
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <Label>New password</Label>
+            <Label htmlFor="reset-account-password">New password</Label>
             <Input
+              id="reset-account-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
